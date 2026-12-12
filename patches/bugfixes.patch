@@ -1,0 +1,504 @@
+diff -ruN ../jc/src/ContractsPanel.jsx japanese-contracts-fixed/src/ContractsPanel.jsx
+--- ../jc/src/ContractsPanel.jsx	2026-11-16 11:25:33.000000000 +0000
++++ japanese-contracts-fixed/src/ContractsPanel.jsx	2026-11-16 11:46:38.967859785 +0000
+@@ -1,9 +1,9 @@
+-import React, { useEffect, useMemo, useState } from "react";
++import React, { useEffect, useMemo, useRef, useState } from "react";
+ import {
+   CONTRACT_STATUS, DEFAULT_CONTRACT_BODY, DEFAULT_REVISION_ROUNDS, DEFAULT_MILESTONE_PERCENTS, milestoneLabel, MILESTONE_MIN, MILESTONE_MAX,
+   buildContractTerms, renderContractBody, compareTerms, validateMilestonePercents,
+   formatContractMoney, formatContractDate, contractSignLinkFor, contractEmail,
+-  DEFAULT_CONTRACT_BODY_JA,
++  DEFAULT_CONTRACT_BODY_JA, findUnfilled,
+ } from "./contracts.js";
+ import { DOC_LANGUAGES, languageLabel, normalizeLang, defaultLanguageFor, isJapanese } from "./i18n/languages.js";
+ import {
+@@ -50,6 +50,7 @@
+   const [signatory, setSignatory] = useState("");
+   const [showPreview, setShowPreview] = useState(false);
+   const [busy, setBusy] = useState(false);
++  const sending = useRef(false);   // synchronous guard: two fast clicks can both see busy === false
+   const [link, setLink] = useState("");
+   const [linkedEmail, setLinkedEmail] = useState("");
+   const [linkedProject, setLinkedProject] = useState("");
+@@ -93,15 +94,16 @@
+   );
+   // Each language has its own template text and governing-law wording.
+   const tplBody = template ? (isJapanese(language) ? template.bodyJa : template.body) : "";
+-  const tplLaw = template ? (isJapanese(language) ? (template.governingLawJa || template.governingLaw) : template.governingLaw) : "";
+-  const bodyPreview = terms && template
+-    ? renderContractBody(tplBody, terms, { language, studioName, studioSignatory: signatory.trim(), governingLaw: tplLaw, revisionRounds: template.revisionRounds, signerName: signerName.trim() })
+-    : "";
++  const tplLaw = template ? (isJapanese(language) ? template.governingLawJa : template.governingLaw) : "";
++  const renderVars = { language, studioName, studioSignatory: signatory.trim(), governingLaw: tplLaw, revisionRounds: template ? template.revisionRounds : undefined, signerName: signerName.trim() };
++  const bodyPreview = terms && template ? renderContractBody(tplBody, terms, renderVars) : "";
+ 
++  const unfilled = terms && template ? findUnfilled(tplBody, terms, renderVars) : [];
+   const problem = !selected ? "Choose the project this contract is for."
+     : !pctCheck.ok ? pctCheck.error
+     : terms && terms.budget_total <= 0 ? "This project has no budget yet. Set one on the project, then come back."
+     : signerName.trim().length < 2 ? "Enter the name of the person who will sign."
++    : unfilled.length ? `The contract text still contains ${unfilled.join(", ")}. ${unfilled.some((u) => /law|準拠法/.test(u)) ? "Set the governing law under Edit contract template (in the same language as the contract)." : "Fill it in or remove it in the template."}`
+     : "";
+   const openForSelected = (contracts || []).find((c) => c.project_id === projectId && (c.status === "sent" || c.status === "viewed"));
+ 
+@@ -117,7 +119,7 @@
+         project: p, cards, contact, studio, milestonePercents: (c.terms.milestones || []).map((m) => m.percent),
+         language: c.language, scopeOverride: c.terms.scope_custom ? c.terms.scope : "",
+       });
+-      const diffs = compareTerms(c.terms, current);
++      const diffs = compareTerms(c.terms, current, c.language);
+       if (diffs.length) out[c.id] = diffs;
+     });
+     return out;
+@@ -135,7 +137,8 @@
+   };
+ 
+   const send = async () => {
+-    if (problem || busy) return;
++    if (problem || busy || sending.current) return;
++    sending.current = true;
+     setBusy(true); setNote(""); setLink("");
+     try {
+       const res = await createContract({
+@@ -149,6 +152,7 @@
+       await refresh();
+       setCreating(false);
+     } catch (e) { setNote(e.message || "Couldn't create the signing link."); }
++    sending.current = false;
+     setBusy(false);
+   };
+ 
+@@ -204,8 +208,8 @@
+               </span>
+             </div>
+             <p style={hint}>
+-              {t.budget_total != null ? formatContractMoney(t.currency, t.budget_total) : ""}
+-              {t.deadline ? ` · due ${formatContractDate(t.deadline)}` : ""}
++              {t.budget_total != null ? formatContractMoney(t.currency, t.budget_total, c.language) : ""}
++              {t.deadline ? ` · due ${formatContractDate(t.deadline, c.language)}` : ""}
+               {` · sent ${when(c.created_at)}`}
+               {c.signed_at ? ` · signed ${when(c.signed_at)}${c.typed_name ? ` by ${c.typed_name}` : ""}` : ""}
+               {open && c.expires_at ? ` · expires ${when(c.expires_at)}` : ""}
+@@ -264,8 +268,8 @@
+           {selected && terms && (
+             <div style={{ margin: "10px 0", padding: 10, border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 13 }}>
+               <p style={{ ...heading, marginBottom: 6 }}>Pulled from the project</p>
+-              <div><span style={{ color: C.muted }}>Fee: </span>{terms.budget_total > 0 ? formatContractMoney(terms.currency, terms.budget_total) : <span style={{ color: C.red }}>not set</span>}{terms.budget_mode === "auto" ? <span style={{ color: C.muted }}> (sum of shot rates)</span> : null}</div>
+-              <div><span style={{ color: C.muted }}>Deadline: </span>{formatContractDate(terms.deadline) || <span style={{ color: C.amber }}>not set (contract will say "to be agreed")</span>}</div>
++              <div><span style={{ color: C.muted }}>Fee: </span>{terms.budget_total > 0 ? formatContractMoney(terms.currency, terms.budget_total, language) : <span style={{ color: C.red }}>not set</span>}{terms.budget_mode === "auto" ? <span style={{ color: C.muted }}> (sum of shot rates)</span> : null}</div>
++              <div><span style={{ color: C.muted }}>Deadline: </span>{formatContractDate(terms.deadline, language) || <span style={{ color: C.amber }}>not set (contract will say "to be agreed")</span>}</div>
+               <div><span style={{ color: C.muted }}>Deliverables: </span>{terms.deliverables.length ? `${terms.deliverables.length} shot(s)` : <span style={{ color: C.amber }}>none yet</span>}</div>
+               <div><span style={{ color: C.muted }}>Scope notes: </span>{terms.scope ? (terms.scope.length > 90 ? `${terms.scope.slice(0, 90)}…` : terms.scope) : <span style={{ color: C.amber }}>empty</span>}</div>
+               <div><span style={{ color: C.muted }}>Stages: </span>{terms.stages.length ? terms.stages.join(" → ") : "to be agreed"}</div>
+@@ -354,7 +358,7 @@
+               <div style={{ flex: "2 1 180px" }}>
+                 <label style={label} htmlFor="tpl-law">Governing law{tplLang === "ja" ? " (Japanese wording)" : ""}</label>
+                 {tplLang === "ja"
+-                  ? <input id="tpl-law" style={field} value={draftLawJa} onChange={(e) => setDraftLawJa(e.target.value)} placeholder="例：日本法 / ケニア法（空欄の場合は英語版の設定を使用）" />
++                  ? <input id="tpl-law" style={field} value={draftLawJa} onChange={(e) => setDraftLawJa(e.target.value)} placeholder="例：日本法 / ケニア法（必須：空欄のままでは契約書を送付できません）" />
+                   : <input id="tpl-law" style={field} value={draftLaw} onChange={(e) => setDraftLaw(e.target.value)} placeholder="e.g. Kenya" />}
+               </div>
+               <div style={{ flex: "1 1 110px" }}>
+diff -ruN ../jc/src/SignDocumentPage.jsx japanese-contracts-fixed/src/SignDocumentPage.jsx
+--- ../jc/src/SignDocumentPage.jsx	2026-11-16 07:18:55.000000000 +0000
++++ japanese-contracts-fixed/src/SignDocumentPage.jsx	2026-11-16 11:46:38.967877231 +0000
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useRef, useState } from "react";
+ import { normalizeLang, localeFor } from "./i18n/languages.js";
+ import { contractT, localizeSignError } from "./i18n/contractStrings.js";
++import { isSafeSignatureSrc } from "./contracts.js";
+ 
+ // Shared public signing page used by the freelancer NDA (NdaSignPage.jsx) and client
+ // contracts (ContractSignPage.jsx). No account needed: it only calls the token-based public
+@@ -20,6 +21,15 @@
+ // Latin names use the handwriting fonts; kanji/kana fall through to the Japanese fonts listed before `cursive`.
+ const script = "'Snell Roundhand', 'Segoe Script', 'Brush Script MT', 'Lucida Handwriting', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', cursive";
+ 
++// The PDF certificate records UTC; show the signer's local time with its zone name next to the same UTC stamp so the
++// two never look like different times.
++function signedAtLabel(iso, lang) {
++  const d = new Date(iso);
++  if (Number.isNaN(d.getTime())) return "";
++  const local = d.toLocaleString(lang === "ja" ? localeFor(lang) : undefined, { timeZoneName: "short" });
++  return `${local} / ${d.toISOString().replace("T", " ").slice(0, 19)} UTC`;
++}
++
+ function typedSignaturePng(name) {
+   const c = document.createElement("canvas");
+   c.width = 640; c.height = 200;
+@@ -95,6 +105,15 @@
+   const [busy, setBusy] = useState(false);
+   const [declining, setDeclining] = useState(false);
+   const [reason, setReason] = useState("");
++  const submitting = useRef(false);
++
++  // The signing link carries the token in its URL: don't hand it to other sites through the Referer header.
++  useEffect(() => {
++    const meta = document.createElement("meta");
++    meta.name = "referrer"; meta.content = "no-referrer";
++    document.head.appendChild(meta);
++    return () => { meta.remove(); };
++  }, []);
+ 
+   useEffect(() => {
+     let off = false;
+@@ -114,11 +133,14 @@
+   const canSign = agree && name.trim().length >= 2 && (method === "type" || drawn) && !busy;
+ 
+   const sign = async () => {
++    if (submitting.current) return;
++    submitting.current = true;
+     setBusy(true); setError("");
+     try {
+       const png = method === "type" ? typedSignaturePng(name.trim()) : drawn;
+       setDoc(await api.sign({ token, typedName: name.trim(), signaturePng: png, method, consentText: consent }));
+     } catch (e) { setError(localizeSignError(e.message, lang, "sign.error")); }
++    submitting.current = false;
+     setBusy(false);
+   };
+   const decline = async () => {
+@@ -164,7 +186,7 @@
+       {doc.status === "signed" && (
+         <div style={{ background: "rgba(61,220,132,0.1)", border: "1px solid #3DDC84", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+           <strong style={{ color: "#3DDC84" }}>{t("signed.label")}</strong>
+-          <span style={{ color: muted, fontSize: 13 }}>{t("signed.on", { date: new Date(doc.signed_at).toLocaleString(lang === "ja" ? localeFor(lang) : undefined), studio: doc.studio_name })}</span>
++          <span style={{ color: muted, fontSize: 13 }}>{t("signed.on", { date: signedAtLabel(doc.signed_at, lang), studio: doc.studio_name })}</span>
+           <div style={{ marginTop: 12 }}>
+             <button style={{ ...pill(true), fontWeight: 600 }} onClick={download}>{t("signed.download")}</button>
+           </div>
+@@ -182,7 +204,7 @@
+         style={{ background: sheet, color: sheetInk, borderRadius: 6, padding: "40px 44px", fontFamily: serif, fontSize: 16, lineHeight: 1.65, whiteSpace: "pre-wrap", lineBreak: lang === "ja" ? "strict" : "auto", boxShadow: "0 12px 32px rgba(0,0,0,0.4)" }}
+       >
+         {doc.body}
+-        {doc.status === "signed" && doc.signature_png && (
++        {doc.status === "signed" && isSafeSignatureSrc(doc.signature_png) && (
+           <div style={{ marginTop: 28 }}>
+             <img src={doc.signature_png} alt={t("signature.alt")} style={{ height: 70, display: "block" }} />
+             <div style={{ fontWeight: 600 }}>{doc.typed_name}</div>
+diff -ruN ../jc/src/contracts.ja.test.mjs japanese-contracts-fixed/src/contracts.ja.test.mjs
+--- ../jc/src/contracts.ja.test.mjs	2026-11-16 07:20:33.000000000 +0000
++++ japanese-contracts-fixed/src/contracts.ja.test.mjs	2026-11-16 11:46:38.967888989 +0000
+@@ -5,7 +5,7 @@
+ import {
+   buildContractTerms, renderContractBody, compareTerms, formatContractMoney, formatContractDate, milestoneLabel,
+   DEFAULT_CONTRACT_BODY, DEFAULT_CONTRACT_BODY_JA, defaultContractBodyFor, consentTextFor, CONTRACT_CONSENT_TEXT,
+-  CONTRACT_CONSENT_TEXT_JA, contractSignLinkFor, contractEmail,
++  CONTRACT_CONSENT_TEXT_JA, contractSignLinkFor, contractEmail, todayISO, findUnfilled, validateMilestonePercents, isSafeSignatureSrc,
+ } from "./contracts.js";
+ import { CONTRACT_STRINGS, contractT, localizeSignError } from "./i18n/contractStrings.js";
+ 
+@@ -163,3 +163,68 @@
+     assert.match(v, /[\u3040-\u30ff\u3400-\u9fff]/, `${k} has no Japanese characters`);
+   }
+ });
++
++test("effective date is the Japan calendar day, not the UTC day (00:00-09:00 JST regression)", () => {
++  const now = new Date("2026-03-14T23:00:00Z");            // 08:00 on 15 March in Tokyo
++  assert.equal(todayISO("ja", now), "2026-03-15");
++  assert.equal(formatContractDate(todayISO("ja", now), "ja"), "2026年3月15日");
++  const late = new Date("2026-03-15T16:00:00Z");           // 01:00 on 16 March in Tokyo
++  assert.equal(todayISO("ja", late), "2026-03-16");
++});
++
++test("yen schedule in a Japanese contract is whole yen and adds up to the fee", () => {
++  const p = { id: "p", name: "P", budget: "100001", budgetMode: "manual", currency: "¥" };
++  const t = buildContractTerms({ project: p, cards: [], milestonePercents: [33.33, 33.33, 33.34], language: "ja" });
++  assert.ok(t.milestones.every((m) => Number.isInteger(m.amount)));
++  assert.equal(t.milestones.reduce((a, m) => a + m.amount, 0), t.budget_total);
++  assert.equal(t.budget_total, 100001);
++  // English contracts keep their two-decimal behaviour.
++  const en = buildContractTerms({ project: p, cards: [], milestonePercents: [33.33, 33.33, 33.34] });
++  assert.equal(en.milestones[0].amount, 33330.33);
++});
++
++test("template tokens only read real placeholders, never inherited object properties", () => {
++  assert.equal(renderContractBody("{{constructor}}|{{toString}}", {}, {}), "{{constructor}}|{{toString}}");
++});
++
++test("unfilled placeholders are judged from the template, never from text typed into the scope", () => {
++  const t = buildContractTerms({ project, cards, contact, language: "ja" });
++  assert.deepEqual(findUnfilled(DEFAULT_CONTRACT_BODY_JA, t, { studioName: "S" }), ["[準拠法]"]);
++  assert.deepEqual(findUnfilled(DEFAULT_CONTRACT_BODY_JA, t, { studioName: "S", governingLaw: "日本法" }), []);
++  assert.deepEqual(findUnfilled(DEFAULT_CONTRACT_BODY, buildContractTerms({ project, cards, contact }), { studioName: "S" }), ["[governing law]"]);
++  assert.deepEqual(findUnfilled("{{mystery}} {{constructor}}", t, {}), ["{{mystery}}", "{{constructor}}"]);
++  // Regression: a scope the client wrote containing the marker strings must not block sending.
++  const tricky = buildContractTerms({ project: { ...project, notes: "範囲 [governing law] [準拠法] {{fee}}" }, cards, contact, language: "ja", studio: {} });
++  assert.deepEqual(findUnfilled(DEFAULT_CONTRACT_BODY_JA, tricky, { governingLaw: "日本法" }), []);
++});
++
++test("dates: only YYYY-MM-DD input is accepted; anything else is empty rather than a wrong date", () => {
++  assert.equal(formatContractDate("２０２６-03-15", "ja"), "");
++  assert.equal(formatContractDate("2026-02-31", "ja"), "");
++  assert.equal(formatContractDate("March 5 2026", "ja"), "");
++  assert.equal(formatContractDate("2026-03-15T09:00:00Z", "ja"), "2026年3月15日");
++  assert.equal(formatContractDate(new Date(2026, 2, 5), "ja"), "2026年3月5日");
++});
++
++test("compareTerms formats a Japanese contract's drift in Japanese", () => {
++  const a = buildContractTerms({ project, cards, contact, language: "ja" });
++  const b = buildContractTerms({ project: { ...project, deadline: "2026-04-01" }, cards, contact, language: "ja" });
++  assert.match(compareTerms(a, b, "ja")[0], /2026年3月15日 → 2026年4月1日/);
++});
++
++test("payments must be more than 0%", () => {
++  assert.equal(validateMilestonePercents([0, 100]).ok, false);
++  assert.equal(validateMilestonePercents([50, 50]).ok, true);
++  assert.equal(validateMilestonePercents([100, 0]).ok, false);
++});
++
++test("only a PNG data URL is accepted as a signature image source", () => {
++  assert.equal(isSafeSignatureSrc("data:image/png;base64,iVBORw0KGgo="), true);
++  for (const bad of ["https://evil.example/p.png", "javascript:alert(1)", "data:image/svg+xml;base64,AAAA", "data:image/png;base64,<script>", "", null, undefined, 5]) assert.equal(isSafeSignatureSrc(bad), false);
++});
++
++test("the Japanese template has exactly the same number of numbered clauses as the English one", () => {
++  const en = new Set([...DEFAULT_CONTRACT_BODY.matchAll(/^(\d+)\.\s+[A-Z]/gm)].map((m) => m[1]));
++  const ja = new Set([...DEFAULT_CONTRACT_BODY_JA.matchAll(/^第(\d+)条/gm)].map((m) => m[1]));
++  assert.deepEqual([...ja], [...en]);
++});
+diff -ruN ../jc/src/contracts.js japanese-contracts-fixed/src/contracts.js
+--- ../jc/src/contracts.js	2026-11-16 07:17:33.000000000 +0000
++++ japanese-contracts-fixed/src/contracts.js	2026-11-16 11:46:38.967899935 +0000
+@@ -181,10 +181,11 @@
+ 
+ // Japanese yen has no minor unit, so a yen fee is shown without decimals in a Japanese contract.
+ const YEN = new Set(["¥", "￥", "JPY", "円"]);
++export const isYen = (symbol) => YEN.has(String(symbol || "").trim().toUpperCase());
+ export function formatContractMoney(symbol, amount, lang) {
+   const s = symbol || "$";
+   const ja = isJapanese(lang);
+-  const digits = ja && YEN.has(String(s).trim().toUpperCase()) ? 0 : 2;
++  const digits = ja && isYen(s) ? 0 : 2;
+   const n = (Number(amount) || 0).toLocaleString(ja ? "ja-JP" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+   return s.length > 1 ? `${s} ${n}` : `${s}${n}`;
+ }
+@@ -193,8 +194,14 @@
+ // would be UTC midnight and show the previous day for anyone west of UTC).
+ export function formatContractDate(value, lang) {
+   if (!value) return "";
+-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+-  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
++  let d;
++  if (value instanceof Date) d = value;
++  else {
++    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
++    if (!m) return "";                                   // anything that isn't YYYY-MM-DD... is not guessed at
++    d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
++    if (d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return "";   // e.g. 2026-02-31
++  }
+   if (Number.isNaN(d.getTime())) return "";
+   if (isJapanese(lang)) return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;   // 2026年3月15日
+   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+@@ -203,12 +210,20 @@
+ export function validateMilestonePercents(percents) {
+   if (!Array.isArray(percents) || percents.length < MILESTONE_MIN || percents.length > MILESTONE_MAX) return { ok: false, error: `Use between ${MILESTONE_MIN} and ${MILESTONE_MAX} payments.` };
+   const nums = percents.map((p) => (p === "" || p === null || p === undefined ? NaN : Number(p)));
+-  if (nums.some((n) => !Number.isFinite(n) || n < 0 || n > 100)) return { ok: false, error: "Each percentage must be between 0 and 100." };
++  if (nums.some((n) => !Number.isFinite(n) || n <= 0 || n > 100)) return { ok: false, error: "Each payment must be more than 0% and at most 100%." };
+   const sum = nums.reduce((a, b) => a + b, 0);
+   if (Math.abs(sum - 100) > 0.001) return { ok: false, error: `The payments add up to ${sum}%, they need to add up to 100%.` };
+   return { ok: true, value: nums };
+ }
+ 
++// Today's calendar day as YYYY-MM-DD. A Japanese contract is dated in Japan (JST) and an English one in the
++// creator's local time; toISOString() would give the UTC day, i.e. yesterday for 00:00-09:00 JST.
++export function todayISO(lang, now = new Date()) {
++  if (isJapanese(lang)) return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
++  const p = (n) => String(n).padStart(2, "0");
++  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
++}
++
+ // ---- terms from project ---------------------------------------------------
+ /**
+  * Reads the project (and its shots) into the snapshot stored on the contract.
+@@ -219,13 +234,18 @@
+   const lang = normalizeLang(language);
+   const projectCards = cards.filter((c) => c.projectId === project.id && String(c.title || "").trim());
+   const autoTotal = projectCards.reduce((s, c) => s + parseMoney(c.rate), 0);
+-  const total = round2(project.budgetMode === "auto" ? autoTotal : parseMoney(project.budget));
++  const currency = project.currency || studio.currency || "$";
++  // Yen has no minor unit: in a Japanese contract every amount is a whole yen, so the schedule printed in the
++  // contract adds up exactly to the printed fee.
++  const wholeYen = lang === "ja" && isYen(currency);
++  const roundMoney = wholeYen ? Math.round : round2;
++  const total = roundMoney(project.budgetMode === "auto" ? autoTotal : parseMoney(project.budget));
+ 
+   const pcts = (milestonePercents && milestonePercents.length >= MILESTONE_MIN && milestonePercents.length <= MILESTONE_MAX ? milestonePercents : DEFAULT_MILESTONE_PERCENTS).map(Number);
+   let allocated = 0;
+   const milestones = pcts.map((percent, i) => {
+-    const amount = i === pcts.length - 1 ? round2(total - allocated) : round2((total * percent) / 100);
+-    allocated = round2(allocated + amount);
++    const amount = i === pcts.length - 1 ? roundMoney(total - allocated) : roundMoney((total * percent) / 100);
++    allocated = roundMoney(allocated + amount);
+     return { label: milestoneLabel(i, pcts.length, lang), percent, amount };
+   });
+ 
+@@ -250,7 +270,7 @@
+     ...(customScope ? { scope_custom: true } : {}),
+     deliverables: projectCards.map((c) => ({ title: String(c.title).trim(), due: c.due || "" })),
+     stages,
+-    currency: project.currency || studio.currency || "$",
++    currency,
+     budget_total: total,
+     budget_mode: project.budgetMode === "auto" ? "auto" : "manual",
+     deadline: project.deadline || "",
+@@ -261,6 +281,17 @@
+ 
+ // ---- body -----------------------------------------------------------------
+ export function renderContractBody(template, terms, vars = {}) {
++  return renderContract(template, terms, vars).text;
++}
++
++// What the renderer could NOT fill in, judged from the template itself: unknown {{tokens}} and a {{governing_law}}
++// with no governing law set. Text typed into the scope, client name etc. is never inspected, so a scope that happens
++// to contain "[governing law]" or "{{fee}}" is not a problem.
++export function findUnfilled(template, terms, vars = {}) {
++  return renderContract(template, terms, vars).unfilled;
++}
++
++function renderContract(template, terms, vars = {}) {
+   const t = terms || {};
+   const lang = normalizeLang(vars.language ?? t.language);
+   const w = BODY_WORDS[lang];
+@@ -290,9 +321,15 @@
+     deadline: formatContractDate(t.deadline, lang) || w.deadline,
+     revision_rounds: String(vars.revisionRounds ?? DEFAULT_REVISION_ROUNDS),
+     governing_law: vars.governingLaw || w.law,
+-    effective_date: vars.effectiveDate || formatContractDate(new Date().toISOString().slice(0, 10), lang),
++    effective_date: vars.effectiveDate || formatContractDate(todayISO(lang), lang),
+   };
+-  return String(template || "").replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (k in map ? map[k] : m));
++  const unfilled = [];
++  const text = String(template || "").replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => {
++    if (!Object.prototype.hasOwnProperty.call(map, k)) { if (!unfilled.includes(m)) unfilled.push(m); return m; }
++    if (k === "governing_law" && !vars.governingLaw && !unfilled.includes(w.law)) unfilled.push(w.law);
++    return map[k];
++  });
++  return { text, unfilled };
+ }
+ 
+ // ---- drift: has the project moved since the contract was sent? -------------
+@@ -300,14 +337,14 @@
+ const delivSig = (list) => (list || []).map((d) => `${d.title}|${dayOf(d.due)}`).join("\n");
+ 
+ /** Human-readable list of what differs between a contract's frozen terms and the project now. */
+-export function compareTerms(frozen, current) {
++export function compareTerms(frozen, current, lang) {
+   if (!frozen || !current) return [];
+   const out = [];
+   if (Math.abs((Number(frozen.budget_total) || 0) - (Number(current.budget_total) || 0)) > 0.004 || (frozen.currency || "") !== (current.currency || "")) {
+-    out.push(`Fee ${formatContractMoney(frozen.currency, frozen.budget_total)} \u2192 ${formatContractMoney(current.currency, current.budget_total)}`);
++    out.push(`Fee ${formatContractMoney(frozen.currency, frozen.budget_total, lang)} \u2192 ${formatContractMoney(current.currency, current.budget_total, lang)}`);
+   }
+   if (dayOf(frozen.deadline) !== dayOf(current.deadline)) {
+-    out.push(`Deadline ${formatContractDate(frozen.deadline) || "none"} \u2192 ${formatContractDate(current.deadline) || "none"}`);
++    out.push(`Deadline ${formatContractDate(frozen.deadline, lang) || "none"} \u2192 ${formatContractDate(current.deadline, lang) || "none"}`);
+   }
+   if (String(frozen.scope || "").trim() !== String(current.scope || "").trim()) out.push("Scope notes changed");
+   if (delivSig(frozen.deliverables) !== delivSig(current.deliverables)) {
+@@ -317,6 +354,10 @@
+   return out;
+ }
+ 
++// The signature is shown with <img src=...>: only accept the PNG data URL the signing page itself produces, so a
++// tampered row can never point the browser at some other URL.
++export const isSafeSignatureSrc = (s) => typeof s === "string" && s.length < 2_000_000 && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
++
+ export const contractSignLink = (token) =>
+   `${window.location.origin}${window.location.pathname}?share=contract&token=${token}`;
+ 
+diff -ruN ../jc/src/contractsApi.js japanese-contracts-fixed/src/contractsApi.js
+--- ../jc/src/contractsApi.js	2026-11-16 07:18:23.000000000 +0000
++++ japanese-contracts-fixed/src/contractsApi.js	2026-11-16 11:46:38.967913020 +0000
+@@ -6,7 +6,7 @@
+ import { buildSignedDocPdfLocalized } from "./ndaPdf.js";
+ import { normalizeLang } from "./i18n/languages.js";
+ import { contractT } from "./i18n/contractStrings.js";
+-import { DEFAULT_CONTRACT_BODY, DEFAULT_CONTRACT_BODY_JA, DEFAULT_REVISION_ROUNDS, consentTextFor, formatContractMoney } from "./contracts.js";
++import { DEFAULT_CONTRACT_BODY, DEFAULT_CONTRACT_BODY_JA, DEFAULT_REVISION_ROUNDS, formatContractMoney } from "./contracts.js";
+ 
+ // ---- owner side -----------------------------------------------------------
+ export async function loadContractTemplate() {
+@@ -75,9 +75,11 @@
+   return data;
+ }
+ export async function publicSignContract({ token, typedName, signaturePng, method, consentText }) {
++  // The consent text is stored as proof of what the signer agreed to, in the contract's language: never default it.
++  if (!String(consentText || "").trim()) throw new Error("Consent text is missing");
+   const { data, error } = await supabase.rpc("contract_public_sign", {
+     p_token: token, p_typed_name: typedName, p_signature_png: signaturePng,
+-    p_method: method, p_consent: consentText || consentTextFor("en"),
++    p_method: method, p_consent: consentText,
+   });
+   if (error) throw error;
+   return data;
+diff -ruN ../jc/src/migration_contract_language.rollback.sql japanese-contracts-fixed/src/migration_contract_language.rollback.sql
+--- ../jc/src/migration_contract_language.rollback.sql	2026-11-16 07:19:58.000000000 +0000
++++ japanese-contracts-fixed/src/migration_contract_language.rollback.sql	2026-11-16 11:46:38.967953990 +0000
+@@ -69,7 +69,7 @@
+     'consent_text', r.consent_text, 'signer_ip', r.signer_ip)
+ $$;
+ 
+-revoke all on function create_client_contract(uuid,uuid,text,text,jsonb,text,text,text,text,int) from public;
++revoke all on function create_client_contract(uuid,uuid,text,text,jsonb,text,text,text,text,int) from public, anon;
+ grant execute on function create_client_contract(uuid,uuid,text,text,jsonb,text,text,text,text,int) to authenticated;
+ 
+ alter table client_contracts drop constraint if exists client_contracts_language_check;
+diff -ruN ../jc/src/migration_contract_language.sql japanese-contracts-fixed/src/migration_contract_language.sql
+--- ../jc/src/migration_contract_language.sql	2026-11-16 07:19:53.000000000 +0000
++++ japanese-contracts-fixed/src/migration_contract_language.sql	2026-11-16 11:46:38.967961339 +0000
+@@ -1,5 +1,6 @@
+ -- Client language for contracts (English / Japanese). Run once in the Supabase SQL editor,
+--- AFTER migration_client_contracts.sql. Safe to re-run. Rollback: migration_contract_language.rollback.sql.
++-- AFTER migration_client_contracts.sql. Safe to re-run. Runs as ONE transaction: if any statement fails nothing is
++-- changed (in particular the old create_client_contract is not left dropped). Rollback: migration_contract_language.rollback.sql.
+ --
+ --  * client_contracts.language        what the signer receives: signing page, key terms, signed PDF.
+ --                                     Set when the contract is created and frozen with it (like the body).
+@@ -10,6 +11,8 @@
+ -- contract carries: an unknown value is refused. The old 10-argument create_client_contract call still works
+ -- (p_language defaults to 'en'), so the previous frontend keeps working after this migration.
+ 
++begin;
++
+ do $$
+ begin
+   if to_regclass('public.client_contracts') is null then
+@@ -63,7 +66,9 @@
+   if not exists (select 1 from contacts where id = p_contact_id and user_id = auth.uid()) then
+     raise exception 'Client not found';
+   end if;
+-  select contact_id into v_proj_contact from projects where id = p_project_id and user_id = auth.uid();
++  -- FOR UPDATE: two simultaneous creates for one project queue here, so the second voids the first instead of both
++  -- ending up open.
++  select contact_id into v_proj_contact from projects where id = p_project_id and user_id = auth.uid() for update;
+   if not found then raise exception 'Project not found'; end if;
+   if v_proj_contact is not null and v_proj_contact <> p_contact_id then
+     raise exception 'That project belongs to a different client';
+@@ -99,3 +104,5 @@
+ 
+ revoke all on function create_client_contract(uuid,uuid,text,text,jsonb,text,text,text,text,int,text) from public, anon;
+ grant execute on function create_client_contract(uuid,uuid,text,text,jsonb,text,text,text,text,int,text) to authenticated;
++
++commit;
+diff -ruN ../jc/src/ndaPdf.js japanese-contracts-fixed/src/ndaPdf.js
+--- ../jc/src/ndaPdf.js	2026-11-16 07:18:16.000000000 +0000
++++ japanese-contracts-fixed/src/ndaPdf.js	2026-11-16 11:46:38.967970213 +0000
+@@ -46,11 +46,13 @@
+ 
+   setFace("times", "normal");
+   doc.setFontSize(11);
+-  String(r.body || "").split("\n").forEach((line, idx) => {
++  const bodyLines = String(r.body || "").split("\n");
++  const titleIdx = bodyLines.findIndex((l) => l.trim());
++  bodyLines.forEach((line, idx) => {
+     // English: an ALL-CAPS line is the title and "1. Heading" lines are headings. Japanese has no letter case, so the
+     // first line is the title and "第N条（…）" lines are headings.
+-    const isTitle = ja ? idx === 0 && line.trim().length > 0 : line === line.toUpperCase() && line.trim().length > 3;
+-    const isHeading = isTitle || (ja ? /^第\d+条/.test(line) : /^\d+\.\s/.test(line) && line.length < 60);
++    const isTitle = ja ? idx === titleIdx : line === line.toUpperCase() && line.trim().length > 3;
++    const isHeading = isTitle || (ja ? /^第[0-9０-９]+条/.test(line) : /^\d+\.\s/.test(line) && line.length < 60);
+     setFace("times", isHeading ? "bold" : "normal");
+     doc.setFontSize(isTitle ? 15 : 11);
+     wrap(line || " ", W - M * 2).forEach((l) => { ensure(16); put(l, M, y, isHeading); y += line === "" ? 8 : 15; });

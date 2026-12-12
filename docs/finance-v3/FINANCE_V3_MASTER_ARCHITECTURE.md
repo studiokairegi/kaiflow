@@ -176,7 +176,7 @@ Read-only: a dedicated `fin3_emma_snapshot(p_org)` RPC returns a bounded, permis
 **Performance:** index `(organization_id, accounting_date)`, `(organization_id, account_id)` on lines; keyset pagination; aggregates in SQL.
 
 ## 12. Isolation rules (tested by `src/finance-v3/guards/isolation.test.mjs`)
-V2 artifacts are hash-pinned (`docs/finance-v3/v2-baseline.sha256`); V3 never imports V2 or payments code; nothing outside V3 imports V3 before Phase 5/6; V3 migrations sort after every existing migration and never alter, drop or write protected tables; no secrets under V3 paths.
+V2 artifacts are hash-pinned (`docs/finance-v3/v2-baseline.sha256`); V3 never imports V2 or payments code; nothing outside V3 imports V3 except the single flag-gated lazy import in `src/App.jsx` (Phase 5; guard test enforces it); V3 migrations sort after every existing migration and never alter, drop or write protected tables; no secrets under V3 paths.
 
 ## 13. Risks
 | Risk | Mitigation |

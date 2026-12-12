@@ -1,8 +1,8 @@
-export const STUDIO_MODULES = Object.freeze(["dashboard", "leads", "planner", "projects", "teams", "finance", "payments"]);
+export const STUDIO_MODULES = Object.freeze(["dashboard", "leads", "planner", "projects", "teams", "finance", "payments", "kaistream"]);
 
 // Effective module read: an explicit Master override beats the department default. Overrides only
-// ever touch CRM/contacts/teams data; Projects stays tied to project assignment, and Finance and
-// Payments stay Master-only. The database enforces the same rules; this only shapes the navigation.
+// ever touch CRM/contacts/teams data; Projects stays tied to project assignment, and Finance, Payments
+// and Kaistream stay Master-only. The database enforces the same rules; this only shapes the navigation.
 export function hasModulePermission(access, key) {
   if (access?.role === "master_user" || access?.is_master === true) return true;
   const override = access?.member_overrides?.[key];
@@ -29,6 +29,8 @@ export function allowedWorkspaceKeys(access, { legacyFallback = true } = {}) {
   // Finance and Payments are Master-only; no override or department can open them.
   if (access.role === "master_user" || access.is_master === true) allowed.push("finance");
   if (access.role === "master_user" || access.is_master === true) allowed.push("payments");
+  // Kaistream (donations + stream alerts) is Master-only too. The Kaistream tab additionally requires settings.isAdmin (see kaistream/access.js).
+  if (access.role === "master_user" || access.is_master === true) allowed.push("kaistream");
   return allowed;
 }
 

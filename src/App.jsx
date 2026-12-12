@@ -24,6 +24,7 @@ import { emptyEmailSlots, normalizeEmailSlots, nextScheduledIndex, lastScheduled
 import { usePayments } from "./payments/usePayments.js";
 import { canAccessPayments, PAYMENTS_RESTRICTED_BODY, PAYMENTS_RESTRICTED_TITLE } from "./payments/access.js";
 import PaymentsRestricted from "./payments/PaymentsRestricted.jsx";
+import { canAccessKaistream } from "./kaistream/access.js";
 import GeneratePaymentLinkDialog from "./payments/GeneratePaymentLinkDialog.jsx";
 import { createCheckoutSession } from "./payments/api.js";
 import { requestPayLink, drawPayNowButton, payLinkFailureNotice } from "./payments/pdfPayLink.js";
@@ -47,6 +48,7 @@ import DepartmentHome from "./studio/DepartmentHome.jsx";
 import { useTeamAccess, MemberAccessRow, AccessFeedback, DepartmentsDrawer } from "./studio/TeamAccessPanel.jsx";
 import { allowedWorkspaceKeys, friendlyInviteError, readFunctionError } from "./studio/access.js";
 import "./studio/invite.css";
+import PriceList from "./planner/PriceList.jsx";
 import { canAccessIntelligence, loadIntelligenceAccess } from "./intelligence/access.js";
 import { canAccessEmail, loadEmailAccess, syncActiveEmailOrganization } from "./email/access.js";
 import { IconNewChat } from "./chat/icons.jsx";
@@ -92,6 +94,7 @@ const FinanceV3Entry = lazyWithSuspense(() => import("./finance-v3/ui/FinanceV3E
 const FINANCE_V3_UI = import.meta.env.VITE_FINANCE_V3_UI !== "false";
 const PortfolioTab = lazyWithSuspense(() => import("./portfolio/PortfolioTab.jsx"), { label: "Loading portfolio…" });
 const PaymentsModule = lazyWithSuspense(() => import("./payments/PaymentsModule.jsx"), { label: "Loading payments…", logo: true });
+const KaistreamModule = lazyWithSuspense(() => import("./kaistream/dashboard/DashboardApp.jsx"), { label: "Loading Kaistream…", logo: true });
 const IntelligenceModule = lazyWithSuspense(() => import("./intelligence/IntelligenceModule.jsx"), { label: "Loading intelligence…" });
 import { useEmailUnread } from "./email/lib/useEmailUnread.js";
 const LeadComposeModal = lazyWithSuspense(() => import("./email/LeadComposeModal.jsx"), { label: "Opening composer\u2026" });
@@ -2970,6 +2973,7 @@ export default function ShotTracker() {
   const [editingExpense, setEditingExpense] = useState(null);
   const [pickInvoiceProject, setPickInvoiceProject] = useState(false);
   const [editingBudgetPlanner, setEditingBudgetPlanner] = useState(null);
+  const [plannerTab, setPlannerTab] = useState("plans");
   const [editingTeamMember, setEditingTeamMember] = useState(null);
   const [teamMemberSaveError, setTeamMemberSaveError] = useState("");
   const [teamsLoadError, setTeamsLoadError] = useState("");
@@ -3541,7 +3545,9 @@ export default function ShotTracker() {
         setSettings(loaded);
         settingsLoadedRef.current = true;
         if (!hasAppliedLandingTab.current) {
-          setWorkspace(new URLSearchParams(window.location.search).get("payments_return") && canAccessPayments(loaded) ? "payments" : loaded.defaultLandingTab || "dashboard");
+          const landingQuery = new URLSearchParams(window.location.search);
+          // ?payments_return=1 and ?kaistream=<section> (YouTube OAuth return, push notification taps) deep-link into their module.
+          setWorkspace(landingQuery.get("payments_return") && canAccessPayments(loaded) ? "payments" : landingQuery.get("kaistream") && canAccessKaistream(loaded) ? "kaistream" : loaded.defaultLandingTab || "dashboard");
           hasAppliedLandingTab.current = true;
         }
         if (!hasCheckedTutorial.current) {
@@ -6069,6 +6075,16 @@ export default function ShotTracker() {
               <span style={{ fontSize: 10, fontWeight: 600, padding: "1px 7px", borderRadius: 99, border: "1px solid currentColor" }}>Soon</span>
             </button>
           ))}
+          {/* Kaistream is admin only. Unlike Payments it is not teased to other accounts: the tab simply is not there. */}
+          {visibleWorkspaces.includes("kaistream") && canAccessKaistream(settings) && (
+            <button
+              className={tutorialHighlightTarget === "kaistream" ? "kf-tutorial-highlight" : undefined}
+              style={{ ...styles.tabButton, ...(workspace === "kaistream" ? styles.tabButtonActive : {}) }}
+              onClick={() => setWorkspace("kaistream")}
+            >
+              Kaistream
+            </button>
+          )}
           </nav>
         )}
         <div className="kf-app-header-right" style={styles.headerRight}>
@@ -6181,7 +6197,7 @@ export default function ShotTracker() {
               <PlusIcon />
               New member
             </button>
-          ) : workspace === "teams" ? null : workspace === "planner" && !editingBudgetPlanner ? (
+          ) : workspace === "teams" ? null : workspace === "planner" && !editingBudgetPlanner && plannerTab === "prices" ? null : workspace === "planner" && !editingBudgetPlanner ? (
             <>
               <button
                 className="kf-header-primary" style={styles.newButton}
@@ -6240,7 +6256,7 @@ export default function ShotTracker() {
               <BackIcon />
               All plans
             </button>
-          ) : workspace === "dashboard" || workspace === "payments" ? null : (
+          ) : workspace === "dashboard" || workspace === "payments" || workspace === "kaistream" ? null : (
             <button
               className="kf-header-primary" style={styles.newButton}
               onClick={() => setEditingProject(emptyProject({ currency: settings.currencySymbol }))}
@@ -6772,6 +6788,12 @@ export default function ShotTracker() {
         />
       )}
 
+      {view === "projects" && workspace === "kaistream" && visibleWorkspaces.includes("kaistream") && canAccessKaistream(settings) && (
+        <div className="kf-centered">
+          <KaistreamModule key={userId} user={{ id: userId, email: session?.user?.email || "" }} />
+        </div>
+      )}
+
       {view === "projects" && workspace === "teams" && !hasProAccess && (
         <ProUpgradePrompt feature="Teams" />
       )}
@@ -6796,7 +6818,14 @@ export default function ShotTracker() {
 
       {view === "projects" && workspace === "planner" && !editingBudgetPlanner && (
         <div className="kf-centered">
-        <PlannerDashboard
+        <div className="pl-tabs">
+          {[["plans", "Plans"], ["prices", "Price list"]].map(([key, label]) => (
+            <button key={key} aria-pressed={plannerTab === key} style={{ ...styles.tabButton, ...(plannerTab === key ? styles.tabButtonActive : {}) }} onClick={() => setPlannerTab(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {plannerTab === "prices" ? <PriceList /> : <PlannerDashboard
           plans={budgetPlanners}
           settings={settings}
           onOpen={setEditingBudgetPlanner}
@@ -6805,7 +6834,7 @@ export default function ShotTracker() {
           hasProAccess={hasProAccess}
           templates={plannerTemplates}
           onDeleteTemplate={handleDeleteTemplate}
-        />
+        />}
         </div>
       )}
 

@@ -1,0 +1,310 @@
+{
+  "generated_with": "synthetic data, deterministic seed 20261127",
+  "records_staged": 272,
+  "validation": {
+    "valid": 244,
+    "invalid": 7,
+    "skipped": 20,
+    "duplicate": 1
+  },
+  "import": {
+    "invalid": 7,
+    "skipped": 20,
+    "imported": 244,
+    "duplicate": 1
+  },
+  "report": {
+    "counts": {
+      "invalid": 7,
+      "skipped": 20,
+      "imported": 244,
+      "duplicate": 1
+    },
+    "run_id": "28676364-4a01-4862-bb0a-cdc32ae22c35",
+    "status": "imported",
+    "problems": [
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-241"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-242"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-243"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-244"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-245"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-246"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-247"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-248"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-249"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-250"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-251"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-252"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-253"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-254"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-255"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-256"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-257"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-258"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-259"
+      },
+      {
+        "errors": [
+          "not eligible: legacy status is draft"
+        ],
+        "status": "skipped",
+        "attempts": 0,
+        "source_id": "V2-260"
+      },
+      {
+        "errors": [
+          "currency \"KSH\" is not an ISO code supported by Finance V3 (legacy symbols must be mapped first)"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-264"
+      },
+      {
+        "errors": [
+          "currency \"$\" is not an ISO code supported by Finance V3 (legacy symbols must be mapped first)"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-265"
+      },
+      {
+        "errors": [
+          "amount must be above zero",
+          "open invoice is already fully paid (needs manual review)"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-266"
+      },
+      {
+        "errors": [
+          "amount is not a valid decimal"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-267"
+      },
+      {
+        "errors": [
+          "client_name is missing"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-268"
+      },
+      {
+        "errors": [
+          "issue_date is not a valid date (YYYY-MM-DD)"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-269"
+      },
+      {
+        "errors": [
+          "amount_paid is larger than amount",
+          "open invoice is already fully paid (needs manual review)"
+        ],
+        "status": "invalid",
+        "attempts": 0,
+        "source_id": "V2-270"
+      },
+      {
+        "errors": [
+          "another record of this run has the same invoice number"
+        ],
+        "status": "duplicate",
+        "attempts": 0,
+        "source_id": "V2-272"
+      }
+    ],
+    "by_currency": [
+      {
+        "currency": "EUR",
+        "legacy_open_total": "10.00",
+        "imported_open_total": "10.00",
+        "ledger_opening_total": "10.00",
+        "difference_legacy_vs_imported": "0.00"
+      },
+      {
+        "currency": "KES",
+        "legacy_open_total": "1017320904.65",
+        "imported_open_total": "1017320904.65",
+        "ledger_opening_total": "1017320904.65",
+        "difference_legacy_vs_imported": "0.00"
+      },
+      {
+        "currency": "USD",
+        "legacy_open_total": "1243897.40",
+        "imported_open_total": "1243897.40",
+        "ledger_opening_total": "1243897.40",
+        "difference_legacy_vs_imported": "0.00"
+      }
+    ],
+    "cutoff_date": "2026-11-27"
+  },
+  "expected_open_minor": {
+    "KES": "101732090465",
+    "USD": "124389740"
+  },
+  "ledger_balanced": true,
+  "ledger": {
+    "entries": 184,
+    "debits": 1018564812.05,
+    "credits": 1018564812.05
+  },
+  "idempotent": {
+    "ar_unchanged": true,
+    "invoice_count_unchanged": true,
+    "reimport_counts": {
+      "invalid": 7,
+      "skipped": 20,
+      "imported": 244,
+      "duplicate": 1
+    },
+    "rerun_validation": {
+      "duplicate": 100
+    },
+    "rerun_import": {
+      "duplicate": 100
+    }
+  },
+  "v2_untouched": "see runbook",
+  "elapsed_ms": 1819,
+  "assertions": {
+    "failures": [],
+    "passed": true
+  }
+}

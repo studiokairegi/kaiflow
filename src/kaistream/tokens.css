@@ -1,0 +1,36 @@
+/* Design tokens: taken from KairFlow (src/chat/chat.css, src/DashboardKit.jsx, src/App.jsx) so both apps share one visual language.
+   Dark is the default (as in KairFlow); the light set follows the OS preference unless data-theme="dark" is forced.
+   Light "ok/warn" values are derived for contrast; every other value is KairFlow's own. */
+/* DEVIATIONS FROM KAIRFLOW (Phase A audit, A-1 / A-2). KairFlow's light values fail WCAG AA text contrast and its control borders are
+   ~1.2:1. Dark values are KairFlow's own and unchanged. Light only: --kf-accent #1b8fd0 -> #1673a7 (links 4.8:1, white button text 5.2:1),
+   --kf-muted #6b7782 -> #616c76 (5.0:1 on page, 4.5:1 on hover), --kf-violet-b -> #7c63d7 (tier-3 amount 4.5:1). New --kf-control-border
+   for input and button outlines (3:1 or better against panel and field, both themes). tests/contrast.test.js pins all of it. */
+.ks-root {
+  color-scheme: dark;
+  --kf-bg: #101719; --kf-panel: #151d20; --kf-raise: #1b2528; --kf-field: #20292d; --kf-hover: #232f33;
+  --kf-line: #2a3539; --kf-line-strong: #3a484d; --kf-control-border: #6a777c;
+  --kf-ink: #edeae3; --kf-ink-2: #b4c0bc; --kf-muted: #8a9a96;
+  --kf-accent: #38b6ff; --kf-on-accent: #06324d; --kf-brand: #2fbfa6; --kf-icon: #4dc4d8; --kf-focus: #7fe0d0;
+  --kf-violet-a: #6a47f2; --kf-violet-b: #9174fb; --kf-royal-a: #3b74f4; --kf-royal-b: #77a1ff; --kf-mint-a: #34d8a0; --kf-mint-b: #6fe8c2;
+  --kf-ok: #6fd3a8; --kf-warn: #e8c070; --kf-danger: #f08a90;
+  --kf-r-sm: 8px; --kf-r-md: 12px; --kf-r-lg: 16px;
+  --kf-font-body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --kf-font-head: 'Space Grotesk Variable', 'Space Grotesk', var(--kf-font-body);
+  --kf-font-mono: ui-monospace, 'IBM Plex Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  .ks-root:not([data-theme='dark']) {
+    color-scheme: light;
+    --kf-bg: #f6f7f9; --kf-panel: #fff; --kf-raise: #fff; --kf-field: #eef1f4; --kf-hover: #e9edf1;
+    --kf-line: #e1e5ea; --kf-line-strong: #c9d0d8; --kf-ink: #18212a; --kf-ink-2: #46525e; --kf-muted: #616c76; --kf-control-border: #848a90;
+    --kf-accent: #1673a7; --kf-violet-b: #7c63d7; --kf-on-accent: #fff; --kf-brand: #0f8f7b; --kf-icon: #0f8f7b; --kf-focus: #1b8fd0;
+    --kf-ok: #1c7a52; --kf-warn: #8a6200; --kf-danger: #c2323f;
+  }
+}
+.ks-root[data-theme='light'] {
+  color-scheme: light;
+  --kf-bg: #f6f7f9; --kf-panel: #fff; --kf-raise: #fff; --kf-field: #eef1f4; --kf-hover: #e9edf1;
+  --kf-line: #e1e5ea; --kf-line-strong: #c9d0d8; --kf-ink: #18212a; --kf-ink-2: #46525e; --kf-muted: #616c76; --kf-control-border: #848a90;
+  --kf-accent: #1673a7; --kf-violet-b: #7c63d7; --kf-on-accent: #fff; --kf-brand: #0f8f7b; --kf-icon: #0f8f7b; --kf-focus: #1b8fd0;
+  --kf-ok: #1c7a52; --kf-warn: #8a6200; --kf-danger: #c2323f;
+}

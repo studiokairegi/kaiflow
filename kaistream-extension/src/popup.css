@@ -1,0 +1,46 @@
+/* Popup styling on the shared KairFlow tokens (tokens.css is copied in by the build). */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--kf-bg); color: var(--kf-ink); font: 14px/1.45 var(--kf-font-body); }
+body { width: 380px; overflow: hidden; }
+/* The inner container scrolls (not the viewport): a viewport scrollbar would steal width from a fixed-width popup and cause horizontal scrolling. */
+#app { min-height: 460px; max-height: 580px; overflow-y: auto; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--kf-font-head); letter-spacing: -.01em; margin: 0; }
+a { color: var(--kf-accent); }
+:focus-visible { outline: 2px solid var(--kf-focus); outline-offset: 2px; }
+button { font: inherit; color: var(--kf-ink); background: transparent; border: 1px solid var(--kf-line-strong); border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--kf-hover); } button:disabled { opacity: .55; cursor: not-allowed; }
+button.primary { background: var(--kf-accent); border-color: var(--kf-accent); color: var(--kf-on-accent); font-weight: 700; }
+button.link { background: none; border: 0; color: var(--kf-accent); text-decoration: underline; padding: 2px 4px; }
+input, textarea { width: 100%; font: inherit; color: var(--kf-ink); background: var(--kf-field); border: 1px solid var(--kf-line); border-radius: 8px; padding: 9px 11px; }
+input::placeholder, textarea::placeholder { color: var(--kf-muted); }
+.muted { color: var(--kf-muted); } .small { font-size: 12.5px; } .error { color: var(--kf-danger); }
+.head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--kf-line); background: var(--kf-panel); position: sticky; top: 0; z-index: 2; }
+.logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, var(--kf-brand), var(--kf-accent)); color: var(--kf-on-accent); font: 800 15px var(--kf-font-head); }
+.head .name { font: 700 15px var(--kf-font-head); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs { display: flex; justify-content: space-between; gap: 0; padding: 6px 6px; border-bottom: 1px solid var(--kf-line); background: var(--kf-panel); }
+.tab { border: 0; border-radius: 8px; padding: 7px 8px; font-size: 13px; color: var(--kf-ink-2); position: relative; white-space: nowrap; }
+.tab[aria-selected='true'] { background: color-mix(in srgb, var(--kf-accent) 14%, transparent); color: var(--kf-ink); box-shadow: inset 0 -2px 0 var(--kf-accent); }
+.badge { background: var(--kf-accent); color: var(--kf-on-accent); border-radius: 999px; font-size: 11px; font-weight: 700; padding: 0 6px; margin-left: 5px; }
+.body { padding: 14px; } .card { background: var(--kf-panel); border: 1px solid var(--kf-line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; } .stat { background: var(--kf-panel); border: 1px solid var(--kf-line); border-radius: 12px; padding: 10px 12px; }
+.stat span { display: block; font-size: 12px; color: var(--kf-muted); } .stat b { font: 700 18px var(--kf-font-head); } .stat small { color: var(--kf-muted); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--kf-line); } .row:last-child { border: 0; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--kf-line-strong); color: var(--kf-ink-2); }
+.chip.ok { color: var(--kf-ok); border-color: color-mix(in srgb, var(--kf-ok) 45%, transparent); } .chip.warn { color: var(--kf-warn); } .chip.bad { color: var(--kf-danger); }
+.conv { width: 100%; text-align: left; display: block; border: 0; border-bottom: 1px solid var(--kf-line); border-radius: 0; padding: 10px 2px; }
+.conv .top { display: flex; justify-content: space-between; gap: 8px; min-width: 0; } .conv .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv .pv { display: block; max-width: 100%; color: var(--kf-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread { display: flex; flex-direction: column; gap: 3px; max-height: 300px; overflow-y: auto; padding: 4px 2px; margin: 8px 0; }
+.day { text-align: center; font-size: 11.5px; color: var(--kf-muted); margin: 8px 0 2px; }
+.msg { max-width: 84%; display: flex; flex-direction: column; } .msg.mine { align-self: flex-end; align-items: flex-end; } .msg.theirs { align-self: flex-start; align-items: flex-start; }
+.bubble { padding: 7px 11px; border-radius: 14px; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.mine .bubble { background: linear-gradient(135deg, var(--kf-violet-a), var(--kf-violet-b)); border-bottom-right-radius: 5px; }
+.msg.theirs .bubble { background: linear-gradient(135deg, var(--kf-royal-a), #4f86f7); border-bottom-left-radius: 5px; }
+.msg time, .msg .state { font-size: 11px; color: var(--kf-muted); margin: 1px 5px 0; } .msg.pending .bubble { opacity: .65; }
+.composer { display: flex; gap: 8px; align-items: flex-end; } .composer textarea { min-height: 40px; max-height: 110px; resize: vertical; }
+.toggle { display: flex; gap: 9px; align-items: flex-start; padding: 8px 0; } .toggle input { width: auto; margin-top: 3px; accent-color: var(--kf-accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.center { text-align: center; padding: 22px 8px; }
+
+[hidden] { display: none !important; }
+.body:focus-visible { outline: 2px solid var(--kf-focus); outline-offset: -2px; }

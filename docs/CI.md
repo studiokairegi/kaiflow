@@ -48,5 +48,6 @@ Windows CRLF working copies byte-for-byte (no content drift), and the 17 files t
 ## Not covered yet
 
 - SQL tests under `supabase/tests/run*.sh` need a Postgres service container.
+- Finance V3 SQL tests (`supabase/tests/finance_v3/run.sh`) run in the `finance-v3-sql` job against a PostgreSQL 16 service container and are part of the required `CI` check. Locally: `PGUSER=postgres bash supabase/tests/finance_v3/run.sh` (needs a role that can create databases and roles; it only touches databases named `fin3_test_*`).
 - Supabase Edge Functions (Deno) are not type-checked; their `.test.mjs` files do run under `npm test`.
 - ESLint warnings (~180) are visible but non-blocking. Promote a rule to `error` once its count reaches zero.

@@ -1,3 +1,10 @@
+# Schemas the Data API (PostgREST) serves: the Supabase defaults plus `kaistream`, where Kaistream's tables and RPCs live (they are not in `public`).
+# This file drives LOCAL development and `supabase config push`. A HOSTED project keeps its own setting, so also add `kaistream` under
+# Project Settings > Data API > Exposed schemas there (or run `supabase config push`). Without it every Kaistream call fails with "Invalid schema".
+[api]
+schemas = ["public", "graphql_public", "kaistream"]
+extra_search_path = ["public", "extensions"]
+
 # JWT verification is explicit for every function that intentionally accepts a
 # capability token, signed webhook, or one-time OAuth state instead of a Supabase JWT.
 # All functions not listed here retain Supabase's secure default: verify_jwt = true.
@@ -58,3 +65,38 @@ verify_jwt = false
 
 [functions.email-mailbox-sync]
 verify_jwt = false
+
+# Finance V3 (Phase 3). finance-public is opened from an email link (no Supabase session; the 256-bit link token is the credential).
+# finance-email-dispatch authenticates itself (cron secret or a signed-in user with finance.send_email). finance-document verifies the
+# caller's JWT inside the function.
+[functions.finance-public]
+verify_jwt = false
+
+[functions.finance-email-dispatch]
+verify_jwt = false
+
+# finance-scheduler (Phase 6) authenticates itself with the x-cron-secret header; it is not a webhook and has no user path.
+[functions.finance-scheduler]
+verify_jwt = false
+
+[functions.finance-document]
+verify_jwt = false
+
+# Kaistream (donations + stream alerts). Public ones authenticate themselves; the Paystack webhook is the existing paystack-webhook (kd_* references are delegated).
+[functions.kaistream-donate]
+verify_jwt = false             # public; origin allow-list + rate limits + server-side validation
+[functions.kaistream-donation-confirm]
+verify_jwt = false             # public; verifies with Paystack server-side; rate limited
+[functions.kaistream-overlay-feed]
+verify_jwt = false             # public; secret overlay token (SHA-256 compared) + rate limits
+[functions.kaistream-youtube-callback]
+verify_jwt = false             # public OAuth redirect; signed, expiring, one-time state verified
+[functions.kaistream-supporter-chat]
+verify_jwt = false             # public; session secret (hash compared in the database) + rate limits
+[functions.kaistream-extension-api]
+verify_jwt = false             # public; revocable device token (hash compared in the database) + rate limits
+[functions.kaistream-push-dispatch]
+verify_jwt = false             # server-to-server; x-cron-secret verified (constant time); 503 until VAPID keys are set
+[functions.kaistream-youtube-poll]
+verify_jwt = false             # public URL; x-cron-secret verified (constant time)
+# kaistream-youtube is owner-only and keeps Supabase's default verify_jwt = true (the function also checks the caller owns the creator row).

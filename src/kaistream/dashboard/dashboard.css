@@ -1,0 +1,94 @@
+/* Dashboard shell + components. Uses the shared KairFlow tokens from ../tokens.css. */
+.ks-root .dx { display:grid; grid-template-columns:240px minmax(0,1fr); min-height:100vh; }
+.ks-root .dx-skip { position:absolute; left:-999px; top:8px; background:var(--kf-accent); color:var(--kf-on-accent); padding:8px 12px; border-radius:8px; z-index:100; }
+.ks-root .dx-skip:focus { left:8px; }
+.ks-root .dx-side { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; background:var(--kf-panel); border-right:1px solid var(--kf-line); padding:18px 12px; }
+.ks-root .dx-side ul { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:2px; }
+.ks-root .dx-side a { display:flex; align-items:center; gap:12px; padding:9px 12px; border-radius:10px; color:var(--kf-ink-2); text-decoration:none; font-weight:500; }
+.ks-root .dx-side a svg { color:var(--kf-icon); flex:none; }
+.ks-root .dx-side a:hover { background:var(--kf-hover); color:var(--kf-ink); }
+.ks-root .dx-side a.on { background:color-mix(in srgb, var(--kf-accent) 14%, transparent); color:var(--kf-ink); box-shadow:inset 3px 0 0 var(--kf-accent); }
+.ks-root .dx-brand { display:flex; align-items:center; gap:10px; padding:4px 10px; }
+.ks-root .dx-logo { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:linear-gradient(135deg,var(--kf-brand),var(--kf-accent)); color:var(--kf-on-accent); font:800 16px var(--kf-font-head); }
+.ks-root .dx-brand-name { font:700 17px var(--kf-font-head); letter-spacing:-.01em; }
+.ks-root .dx-top { display:none; }
+.ks-root .dx-scrim { display:none; }
+.ks-root .dx-main { padding:28px; max-width:1100px; width:100%; outline:none; }
+.ks-root .dx-note { min-height:0; color:var(--kf-ink-2); } .ks-root .dx-note:not(:empty) { margin-bottom:14px; padding:10px 14px; border:1px solid var(--kf-line-strong); border-radius:10px; background:var(--kf-raise); }
+.ks-root .dx-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+.ks-root .dx-head h1 { font-size:28px; margin:0; } .ks-root .dx-head p { margin:4px 0 0; max-width:62ch; }
+.ks-root .dx-panel { background:var(--kf-panel); border:1px solid var(--kf-line); border-radius:var(--kf-r-md); padding:16px 18px; margin:0 0 16px; min-width:0; }
+.ks-root .dx-panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; } .ks-root .dx-panel-head h2 { margin:0; }
+.ks-root .dx-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+.ks-root .dx-stat { background:var(--kf-panel); border:1px solid var(--kf-line); border-radius:var(--kf-r-md); padding:14px 16px; }
+.ks-root .dx-stat span { display:block; color:var(--kf-muted); font-size:13px; } .ks-root .dx-stat b { display:block; font:700 24px var(--kf-font-head); margin-top:2px; } .ks-root .dx-stat small { color:var(--kf-muted); }
+.ks-root .dx-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; align-items:start; }
+.ks-root .dx-list { list-style:none; margin:0; padding:0; } .ks-root .dx-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--kf-line); } .ks-root .dx-list li:last-child { border:0; }
+.ks-root .dx-inline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.ks-root .dx-chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; border:1px solid var(--kf-line-strong); color:var(--kf-ink-2); white-space:nowrap; }
+.ks-root .dx-chip-ok { color:var(--kf-ok); border-color:color-mix(in srgb, var(--kf-ok) 45%, transparent); background:color-mix(in srgb, var(--kf-ok) 10%, transparent); }
+.ks-root .dx-chip-warn { color:var(--kf-warn); border-color:color-mix(in srgb, var(--kf-warn) 45%, transparent); background:color-mix(in srgb, var(--kf-warn) 10%, transparent); }
+.ks-root .dx-chip-bad { color:var(--kf-danger); border-color:color-mix(in srgb, var(--kf-danger) 45%, transparent); background:color-mix(in srgb, var(--kf-danger) 10%, transparent); }
+.ks-root .dx-chip-info { color:var(--kf-accent); border-color:color-mix(in srgb, var(--kf-accent) 45%, transparent); background:color-mix(in srgb, var(--kf-accent) 10%, transparent); }
+.ks-root .dx-empty { text-align:center; padding:28px 12px; } .ks-root .dx-empty p { margin:6px auto 0; max-width:52ch; }
+.ks-root .dx-table { overflow-x:auto; } .ks-root .dx-table table { min-width:560px; }
+.ks-root .dx-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.ks-root .dx-auto { width:auto; margin-top:0; } .ks-root .dx-fine { font-size:13px; margin:10px 0 0; } .ks-root .dx-steps { padding-left:20px; margin:0 0 8px; }
+.ks-root .dx-copy .dx-copy-row { display:flex; gap:8px; margin-top:4px; } .ks-root .dx-copy input { margin:0; font-family:var(--kf-font-mono); font-size:13px; }
+.ks-root .dx-copy button { display:inline-flex; align-items:center; gap:6px; flex:none; } .ks-root .dx-copy-state { display:block; min-height:1.2em; font-size:13px; }
+.ks-root .dx-iconbtn { display:inline-grid; place-items:center; width:40px; height:40px; padding:0; border-radius:10px; }
+@media (max-width: 860px) {
+  .ks-root .dx { grid-template-columns:1fr; }
+  .ks-root .dx-top { display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:40; height:56px; padding:8px 12px; background:var(--kf-panel); border-bottom:1px solid var(--kf-line); }
+  .ks-root .dx-side { position:fixed; z-index:30; inset:0 auto 0 0; width:min(280px,86vw); height:100%; padding-top:68px; transform:translateX(-102%); visibility:hidden; transition:transform .18s ease, visibility 0s .18s; box-shadow:0 0 40px rgba(0,0,0,.4); }
+  /* closed: off-screen AND out of the tab order and accessibility tree (visibility flips after the slide-out finishes) */
+  .ks-root .dx-side.open { transform:none; visibility:visible; transition:transform .18s ease; }
+  .ks-root .dx-scrim { display:block; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:25; }
+  .ks-root .dx-brand { display:none; }
+  .ks-root .dx-side ul { margin-top:0; }
+  .ks-root .dx-main { padding:16px; }
+  .ks-root .dx-head h1 { font-size:24px; }
+}
+@media (prefers-reduced-motion: reduce) { .ks-root .dx-side, .ks-root .dx-side.open { transition:none; } }
+/* forced-colors (Windows High Contrast) drops box-shadow, which is how the current page is marked: use an outline there */
+@media (forced-colors: active) { .ks-root .dx-side a.on { outline:2px solid Highlight; outline-offset:-2px; } }
+
+/* --- Phase B additions --- */
+.ks-root .dx-select { display:flex; flex-direction:column; margin:0; font-size:13px; } .ks-root .dx-select select { margin-top:4px; min-width:170px; }
+.ks-root .dx-sub { font:700 14px var(--kf-font-head); margin:16px 0 4px; color:var(--kf-ink-2); }
+.ks-root .dx-filters { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:4px 12px; } .ks-root .dx-filters label { margin:6px 0; }
+.ks-root .dx-clip { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ks-root .dx-linkbtn { background:none; border:0; padding:2px 6px; color:var(--kf-accent); text-decoration:underline; border-radius:6px; }
+.ks-root .dx-detail { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; padding:6px 4px; font-size:13.5px; } .ks-root .dx-detail dt { color:var(--kf-muted); } .ks-root .dx-detail dd { margin:0; word-break:break-word; font-family:var(--kf-font-body); }
+.ks-root .dx-detail-cell { background:var(--kf-raise); }
+.ks-root .dx-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.ks-root .dx-links { list-style:none; margin:0; padding:0; display:grid; gap:14px; } .ks-root .dx-links li { border:1px solid var(--kf-line); border-radius:var(--kf-r-md); padding:12px 14px; background:var(--kf-raise); }
+.ks-root .dx-links-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+@media (max-width: 860px) { .ks-root .dx-filters { grid-template-columns:1fr 1fr; } }
+@media (max-width: 520px) { .ks-root .dx-filters { grid-template-columns:1fr; } .ks-root .dx-detail { grid-template-columns:1fr; } .ks-root .dx-detail dt { margin-top:6px; } }
+
+.ks-root .dx-stats-6 { grid-template-columns:repeat(3,minmax(0,1fr)); } .ks-root .dx-stack { display:grid; gap:16px; align-content:start; min-width:0; } .ks-root .dx-stat b { overflow-wrap:anywhere; }
+@media (max-width: 860px) { .ks-root .dx-stats-6 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.ks-root .dx-navbadge { margin-left:auto; } .ks-root .dx-side a .kc-badge { background:var(--kf-accent); }
+
+.ks-root .card-inline { background:var(--kf-raise); border:1px solid var(--kf-line-strong); border-radius:var(--kf-r-md); padding:12px 16px; margin:8px 0; }
+.ks-root .dx-code { font:700 28px var(--kf-font-mono); letter-spacing:.12em; margin:4px 0 0; user-select:all; }
+
+/* --- Phase D: Kair Chat feed, overlay status, diagnostics --- */
+.ks-root .kcf-controls { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px; } .ks-root .kcf-controls .chips, .ks-root .kcf-controls [role=group] { display:flex; gap:8px; flex-wrap:wrap; } .ks-root .kcf-controls .check { margin:0; }
+.ks-root .kcf-feed { max-height:640px; overflow-y:auto; padding-right:4px; }
+.ks-root .kcf-item { padding:10px 2px 6px; border-bottom:1px solid var(--kf-line); } .ks-root .kcf-item:last-child { border:0; }
+.ks-root .kcf-item.is-hidden .kc-bubble { opacity:.55; background:repeating-linear-gradient(135deg,var(--kf-field),var(--kf-field) 8px,var(--kf-raise) 8px,var(--kf-raise) 16px); color:var(--kf-ink-2); border:1px dashed var(--kf-line-strong); }
+.ks-root .kcf-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; } .ks-root .kcf-meta time { margin-left:auto; color:var(--kf-muted); font-size:12px; }
+.ks-root .kcf-amount { font:700 14px var(--kf-font-head); } .ks-root .kcf-amount.tier-2 { color:var(--kf-warn); } .ks-root .kcf-amount.tier-3 { color:var(--kf-violet-b); }
+.ks-root .kcf-item .kc-msg { max-width:100%; margin:2px 0; } .ks-root .kcf-actions { margin:6px 0 0; }
+.ks-root .dx-steps-status { list-style:none; margin:0; padding:0; } .ks-root .dx-steps-status li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--kf-line); } .ks-root .dx-steps-status li:last-child { border:0; }
+.ks-root .dx-steps-status .st { display:flex; gap:10px; align-items:center; } .ks-root .dx-num { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; background:var(--kf-field); border:1px solid var(--kf-line-strong); }
+.ks-root .dx-meter { width:100%; height:10px; border-radius:999px; overflow:hidden; appearance:none; border:0; background:var(--kf-field); } .ks-root .dx-meter::-webkit-progress-bar { background:var(--kf-field); } .ks-root .dx-meter::-webkit-progress-value { background:var(--kf-accent); } .ks-root .dx-meter::-moz-progress-bar { background:var(--kf-accent); }
+
+/* Embedded in KairFlow (below its header): do not assume the dashboard owns the whole viewport. */
+.ks-root.ks-embedded { background: transparent; border-radius: var(--kf-r-lg); }
+.ks-root.ks-embedded .dx { min-height: 0; }
+.ks-root.ks-embedded .dx-side { position: static; height: auto; max-height: none; border-radius: var(--kf-r-md); border: 1px solid var(--kf-line); }
+@media (max-width: 860px) { .ks-root.ks-embedded .dx-side { position: fixed; height: 100vh; border-radius: 0; } }

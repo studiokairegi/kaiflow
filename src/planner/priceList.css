@@ -1,0 +1,13 @@
+.pl-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pl input, .pl select { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid rgba(127,145,155,.4); border-radius: 8px; padding: 8px 10px; }
+.pl select option { color: #111; background: #fff; }
+.pl-bar input { flex: 1 1 240px; }
+.pl-scroll { overflow-x: auto; }
+.pl table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pl th, .pl td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid rgba(127,145,155,.22); }
+.pl thead th { color: var(--kf-muted, #7f919b); font-weight: 500; }
+.pl small { display: block; color: var(--kf-muted, #7f919b); font-weight: 400; font-size: 12px; }
+.pl td input { width: 120px; margin-top: 4px; padding: 4px 8px; }
+.pl-low, .pl-low small { color: #e5645a; }
+.pl-msg { padding: 8px 0; }
+.pl-tabs { display: flex; gap: 6px; margin-bottom: 14px; }

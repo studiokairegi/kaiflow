@@ -7,3 +7,25 @@
 
 /fonts/*
   Cache-Control: public, max-age=2592000
+
+# Kaistream (donations + stream alerts): public pages under /kaistream. Scoped on purpose: nothing here applies to the rest of KairFlow.
+/kaistream/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://js.paystack.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.paystack.co https://checkout.paystack.com; frame-src https://checkout.paystack.com https://js.paystack.co https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'
+
+/kaistream/overlay/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/kaistream/panel/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/kaistream/messages
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/kaistream/thanks
+  X-Robots-Tag: noindex, nofollow

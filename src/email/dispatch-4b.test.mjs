@@ -348,7 +348,7 @@ test("4B isolation: the Intelligence and shared Resend entry points are byte-ide
   const pinned = {
     "intel-resend-send/index.ts": "be3c655e60393b20b80836b412b32cd49fca56268653e36b0dce4ce319acb113",
     "intel-resend-webhook/index.ts": "ac28b6b41a340ff265c80b1cde7fe657f4a33055432dbd53accb19a3d59f6b81",
-    "resend-webhook/index.ts": "1a1efa7f669ff0fd5027ba7a745e5eeb878d0fb37d89228004caa622b95b9be2",
+    "resend-webhook/index.ts": "9bdb66c4c5cebf0d940b90cc8aea64de99faa9bb280be768ac8a6e91c8bc8c3f", // Finance V3 Phase 3: adds applyFinanceDeliveryEvent wiring only (approved by the Phase 3 specification); update again only with approval
     "_shared/provider_guard.ts": "478c8cf2a44def03d669741b8c2ba9031fbd7688f0f7c4c3b5758b9b9b6ae44b",
     "_shared/intel_resend_logic.ts": "e8f64bf8b8fd1ef37cc502e045df92275eec60ea9a0f4d89138a20325ee5bb12",
   };

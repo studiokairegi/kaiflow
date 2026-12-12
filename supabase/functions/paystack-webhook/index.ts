@@ -16,6 +16,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { paystackFetch } from "../_shared/paystack_api.ts";
 import { identifyWebhookEnvironment, interpretVerification, isHandledEvent, loadKeyRing, toMinor, webhookEventKey } from "../_shared/paystack_core.ts";
 import { handleFinanceV3PaystackEvent, isV3Reference } from "../_shared/finance_v3_paystack.ts";   // Finance V3 (Phase 3): references KRL3-*
+import { isKaistreamReference, processKaistreamWebhookEvent } from "../_shared/kaistream/handlers.ts";   // Kaistream donations: references kd_*
+import { createStore as createKaistreamStore } from "../_shared/kaistream/store.ts";
+import { paystackClient as kaistreamPaystack } from "../_shared/kaistream/paystack.ts";
+import { db as kaistreamDb } from "../_shared/kaistream/lib.ts";
 
 const MAX_BODY = 256 * 1024;
 const reply = (status: number, body: Record<string, unknown> = {}) =>
@@ -62,6 +66,14 @@ Deno.serve(async (req) => {
       environment: cfg.environment, eventKey: key, event, reference: reference!, parsed, handled: isHandledEvent(event),
     });
     return reply(out.status, out.body);
+  }
+
+  // Kaistream (donations): a kd_<32 hex> reference belongs to the Kaistream module. Paystack allows ONE webhook URL per account, so it arrives here,
+  // after the same signature check above, and is processed in schema kaistream (kaistream.webhook_events). No Payments table is touched.
+  // A refund event may carry the donation reference as transaction_reference, so every place it can appear is checked.
+  const kdData = parsed?.data || {};
+  if ([kdData.transaction_reference, kdData.transaction?.reference, kdData.reference].some(isKaistreamReference)) {
+    return await processKaistreamWebhookEvent({ store: createKaistreamStore(kaistreamDb()), paystack: kaistreamPaystack(cfg.secretKey, Deno.env.get("PAYSTACK_API_BASE")) }, parsed);
   }
 
   // Record (or find) the event. A unique event_key makes retries and duplicates collapse.

@@ -4,7 +4,7 @@ import { allowedWorkspaceKeys, buildInviteLink, canCreateGroups, canViewDirector
 
 test("Master User retains the full workspace set while Chat is not a workspace module", () => {
   const keys = allowedWorkspaceKeys({ is_member: true, role: "master_user" });
-  assert.deepEqual(keys, ["dashboard", "leads", "planner", "projects", "teams", "finance", "payments"]);
+  assert.deepEqual(keys, ["dashboard", "leads", "planner", "projects", "teams", "finance", "payments", "kaistream"]);
   assert.equal(keys.includes("chat"), false);
 });
 
@@ -39,7 +39,7 @@ test("invite link rejects malformed bearer tokens and email comparison normalize
 test("explicit non-membership fails closed while legacy RPC absence can fall back", () => {
   assert.deepEqual(allowedWorkspaceKeys({ is_member: false }), ["dashboard"]);
   assert.deepEqual(allowedWorkspaceKeys(null, { legacyFallback: false }), ["dashboard"]);
-  assert.deepEqual(allowedWorkspaceKeys(null, { legacyFallback: true }), ["dashboard", "leads", "planner", "projects", "teams", "finance", "payments"]);
+  assert.deepEqual(allowedWorkspaceKeys(null, { legacyFallback: true }), ["dashboard", "leads", "planner", "projects", "teams", "finance", "payments", "kaistream"]);
 });
 
 test("Sales department never opens Projects by default, only through an explicit assignment", () => {

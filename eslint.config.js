@@ -98,6 +98,24 @@ export default [
     },
   },
 
+  // Kaistream: node:test files (tests/kaistream) and the Chrome extension (browser + the `chrome` extension API)
+  {
+    files: ["tests/kaistream/**/*.js"],
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node, ...globals.browser, chrome: "writable" } },
+    rules: {
+      "no-unused-vars": ["warn", { args: "none", caughtErrors: "none", varsIgnorePattern: "^_" }],
+      "no-empty": ["warn", { allowEmptyCatch: true }],
+      "no-useless-escape": "warn",
+      "no-control-regex": "warn",
+      "no-regex-spaces": "warn",
+    },
+  },
+  {
+    files: ["kaistream-extension/**/*.{js,mjs}"],
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.browser, ...globals.node, chrome: "readonly" } },
+    rules: { "no-unused-vars": ["warn", { args: "none", caughtErrors: "none", varsIgnorePattern: "^_" }], "no-empty": ["warn", { allowEmptyCatch: true }] },
+  },
+
   // Vitest specs may use JSX
   {
     files: ["src/**/*.spec.{js,jsx}"],

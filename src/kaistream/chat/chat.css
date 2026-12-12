@@ -1,0 +1,31 @@
+/* Chat styling adapted from KairFlow's chat (violet = yours, royal blue = theirs) on the shared tokens. */
+.ks-root .kc-page { max-width:720px; margin:0 auto; padding:16px; display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
+.ks-root .kc-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:8px; } .ks-root .kc-head h1 { margin:0; font-size:22px; } .ks-root .kc-head p { margin:2px 0 0; font-size:13px; }
+.ks-root .kc-list { flex:1; overflow-y:auto; padding:8px 2px; display:flex; flex-direction:column; gap:2px; min-height:240px; }
+.ks-root .kc-empty { text-align:center; margin:auto; padding:24px; }
+.ks-root .kc-day { text-align:center; margin:14px 0 8px; } .ks-root .kc-day span { font-size:12px; color:var(--kf-muted); background:var(--kf-raise); border:1px solid var(--kf-line); border-radius:999px; padding:2px 10px; }
+.ks-root .kc-msg { display:flex; flex-direction:column; max-width:82%; margin:3px 0; } .ks-root .kc-msg.mine { align-self:flex-end; align-items:flex-end; } .ks-root .kc-msg.theirs { align-self:flex-start; align-items:flex-start; }
+.ks-root .kc-bubble { padding:9px 13px; border-radius:16px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; color:#fff; }
+.ks-root .kc-msg.mine .kc-bubble { background:linear-gradient(135deg,var(--kf-violet-a),var(--kf-violet-b)); border-bottom-right-radius:6px; }
+.ks-root .kc-msg.theirs .kc-bubble { background:linear-gradient(135deg,var(--kf-royal-a),#4f86f7); border-bottom-left-radius:6px; }
+.ks-root .kc-msg time, .ks-root .kc-state { font-size:11.5px; color:var(--kf-muted); margin:2px 6px 0; } .ks-root .kc-msg.pending .kc-bubble { opacity:.65; }
+.ks-root .kc-composer { border-top:1px solid var(--kf-line); padding-top:10px; margin-top:8px; } .ks-root .kc-note { margin:0 0 6px; }
+.ks-root .kc-row { display:flex; gap:8px; align-items:flex-end; } .ks-root .kc-row textarea { margin:0; resize:vertical; min-height:44px; max-height:160px; flex:1; }
+.ks-root .kc-row button { flex:none; height:44px; margin:0; }
+/* dashboard inbox */
+.ks-root .kc-inbox { display:grid; grid-template-columns:320px minmax(0,1fr) ; gap:0; border:1px solid var(--kf-line); border-radius:var(--kf-r-md); background:var(--kf-panel); min-height:560px; overflow:hidden; }
+.ks-root .kc-side { border-right:1px solid var(--kf-line); display:flex; flex-direction:column; min-width:0; } .ks-root .kc-side .kc-search { padding:10px; border-bottom:1px solid var(--kf-line); } .ks-root .kc-side input { margin:0; }
+.ks-root .kc-convs { list-style:none; margin:0; padding:0; overflow-y:auto; flex:1; }
+.ks-root .kc-conv { width:100%; text-align:left; display:block; border:0; border-bottom:1px solid var(--kf-line); border-radius:0; padding:11px 14px; background:transparent; }
+.ks-root .kc-conv:hover, .ks-root .kc-conv[aria-current='true'] { background:var(--kf-hover); } .ks-root .kc-conv[aria-current='true'] { box-shadow:inset 3px 0 0 var(--kf-accent); }
+.ks-root .kc-conv-top { display:flex; justify-content:space-between; gap:8px; } .ks-root .kc-conv-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ks-root .kc-conv-prev { color:var(--kf-muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px; } .ks-root .kc-conv small { color:var(--kf-muted); flex:none; }
+.ks-root .kc-badge { background:var(--kf-accent); color:var(--kf-on-accent); border-radius:999px; font-size:11.5px; font-weight:700; padding:1px 7px; flex:none; }
+.ks-root .kc-main { display:flex; flex-direction:column; min-width:0; padding:12px 16px; } .ks-root .kc-main .kc-list { max-height:520px; }
+.ks-root .kc-bar { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; padding-bottom:8px; border-bottom:1px solid var(--kf-line); margin-bottom:6px; }
+.ks-root .kc-bar h2 { margin:0; } .ks-root .kc-bar .dx-actions { margin:0; } .ks-root .kc-info { font-size:13px; color:var(--kf-ink-2); margin:2px 0 0; }
+.ks-root .kc-pick { margin:auto; text-align:center; padding:24px; }
+@media (max-width: 860px) { .ks-root .kc-inbox { grid-template-columns:1fr; } .ks-root .kc-inbox.has-sel .kc-side { display:none; } .ks-root .kc-inbox:not(.has-sel) .kc-main { display:none; } .ks-root .kc-back { display:inline-block !important; } }
+.ks-root .kc-back { display:none; }
+
+.ks-root .kc-earlier { text-align: center; margin: 4px 0 8px; }

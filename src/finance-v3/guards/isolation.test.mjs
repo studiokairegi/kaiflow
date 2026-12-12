@@ -57,7 +57,7 @@ test("V3 source never imports V2 finance code, App.jsx, or the payments, email o
   assert.deepEqual(bad, []);
 });
 
-test("outside src/finance-v3 only App.jsx references V3, through one lazy, flag-gated import (off by default)", () => {
+test("outside src/finance-v3 only App.jsx references V3, through lazy imports behind the VITE_FINANCE_V3_UI flag (default on since the cutover; V2 is the opt-out fallback)", () => {
   const offenders = walk("src")
     .filter((p) => /\.(js|jsx|mjs)$/.test(p) && !p.startsWith("src/finance-v3/"))
     .filter((p) => /finance-v3/.test(read(p).toString("utf8")) && !p.endsWith(".test.mjs"));
@@ -65,13 +65,15 @@ test("outside src/finance-v3 only App.jsx references V3, through one lazy, flag-
   const app = read("src/App.jsx").toString("utf8");
   assert.equal((app.match(/finance-v3/g) || []).length, 2, "two references: the lazy page and the lazy dashboard bridge");
   assert.match(app, /lazyWithSuspense\(\(\) => import\("\.\/finance-v3\/ui\/FinanceV3Entry\.jsx"\)/);
-  assert.match(app, /import\("\.\/finance-v3\/ui\/useDashboardV3\.js"\)/); assert.match(app, /VITE_FINANCE_V3_UI === "true"/); assert.match(app, /workspace === "finance" && !FINANCE_V3_UI/);
+  assert.match(app, /import\("\.\/finance-v3\/ui\/useDashboardV3\.js"\)/); assert.match(app, /const FINANCE_V3_UI = import\.meta\.env\.VITE_FINANCE_V3_UI !== "false"/);   // default on since the Phase 7 cutover; "false" is the opt-out
+  assert.match(app, /workspace === "finance" && FINANCE_V3_UI/); assert.match(app, /workspace === "finance" && !FINANCE_V3_UI/);
 });
 
 test("V3 migrations: named finance_v3, sort after all other migrations, never touch V2/legacy tables", () => {
   const all = fs.readdirSync(path.join(root, "supabase/migrations")).filter((f) => f.endsWith(".sql")).sort();
   const v3 = all.filter((f) => f.includes(`_${MIGRATION_NAME_MARKER}_`));
-  const others = all.filter((f) => !v3.includes(f));
+  // Later, unrelated modules (Kaistream: schema kaistream, 20270119*) sort after V3 by design and are excluded, as V3 itself is excluded elsewhere.
+  const others = all.filter((f) => !v3.includes(f) && !f.includes("_kaistream_"));
   const maxOther = others[others.length - 1].slice(0, 14);
   const tables = V2_PROTECTED_TABLES.join("|");
   const forbidden = new RegExp(

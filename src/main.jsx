@@ -11,7 +11,9 @@ const ContractSignPage = lazyWithSuspense(() => import("./ContractSignPage.jsx")
 const PayCheckoutPage = lazyWithSuspense(() => import("./payments/PayCheckoutPage.jsx"));
 const GuestChatPage = lazyWithSuspense(() => import("./chat/GuestChatPage.jsx"));
 const PortfolioPage = lazyWithSuspense(() => import("./portfolio/PortfolioPage.jsx"));
+const KaistreamPublic = lazyWithSuspense(() => import("./kaistream/KaistreamPublic.jsx"), { label: "" });
 import { parsePayPath } from "./payments/providers.js";
+import { parseKaistreamPath } from "./kaistream/routes.js";
 import { tokenFromPortfolioPath } from "./portfolio/logic.js";
 
 // Without a boundary, one render error unmounts the whole tree and leaves a blank page.
@@ -41,9 +43,15 @@ const shareToken = params.get("token");
 
 const payRoute = parsePayPath(window.location.pathname);
 const portfolioToken = tokenFromPortfolioPath(window.location.pathname);
+const kaistreamRoute = parseKaistreamPath(window.location.pathname);
+// OBS browser sources must be transparent from the very first paint, not only after React mounts.
+if (kaistreamRoute?.overlay) document.documentElement.classList.add("overlay");
 
 let content;
-if (portfolioToken) {
+if (kaistreamRoute) {
+  // Public Kaistream pages (donor page, OBS overlay/panel, supporter chat): /kaistream/...  Needs a host fallback of /kaistream/* to index.html.
+  content = <KaistreamPublic route={kaistreamRoute} />;
+} else if (portfolioToken) {
   // Public studio portfolio: /portfolio/{secure-token}. Needs a host rewrite of /portfolio/* to index.html.
   content = <PortfolioPage token={portfolioToken} />;
 } else if (payRoute) {

@@ -111,6 +111,16 @@ test("repeated retries never create duplicate items", async () => {
   const b = await api.finalizeUpload({ fileId: "drive-file-1xxxxx" }, { retryDelays: NO_WAIT });
   assert.equal(a.id, b.id); assert.equal(server.drive.size, 1);
 });
+test("finalizeUpload works with the callbacks argument omitted: warnings without onWarning are ignored, failures still carry the file id", async () => {
+  world(); server.warnings = [{ code: "old_file_cleanup_failed", message: "old file not trashed" }];
+  const item = await api.finalizeUpload({ fileId: "drive-file-9xxxxx", fileName: "cut.mp4" });
+  assert.equal(item.drive_file_id, "drive-file-9xxxxx"); assert.equal(server.finalize.length, 1);
+  world(); server.script = [{ status: 422, body: { error: "That file isn't in your portfolio folder.", code: "drive_file_foreign", retryable: false } }];
+  const err = await api.finalizeUpload({ fileId: "drive-file-9xxxxx", fileName: "cut.mp4" }).then(() => null, (e) => e);
+  assert.ok(err instanceof api.PortfolioError);
+  assert.equal(err.code, "finalize_failed"); assert.equal(err.fileId, "drive-file-9xxxxx"); assert.equal(err.fileName, "cut.mp4");
+  assert.equal(err.retryable, false); assert.equal(server.finalize.length, 1);
+});
 test("a transient finalize failure is retried automatically and then succeeds", async () => {
   world(); server.script = [{ status: 502, body: { error: "Couldn't check the file in Google Drive.", code: "drive_unavailable", retryable: true } }];
   const item = await api.uploadMedia(bigFile(), { retryDelays: NO_WAIT });

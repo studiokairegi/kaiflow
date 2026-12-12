@@ -1,0 +1,91 @@
+warning: in the working copy of 'src/App.jsx', CRLF will be replaced by LF the next time Git touches it
+[1mdiff --git a/src/App.jsx b/src/App.jsx[m
+[1mindex e62149b..f1a38a3 100644[m
+[1m--- a/src/App.jsx[m
+[1m+++ b/src/App.jsx[m
+[36m@@ -87,6 +87,9 @@[m [mconst TasksPanel = lazyWithSuspense(() => import("./TasksPanel.jsx"), { label: "[m
+ const NdaTab = lazyWithSuspense(() => import("./NdaTab.jsx"));[m
+ const SettingsPage = lazyWithSuspense(() => import("./settings/SettingsPage.jsx"), { label: "Loading settings…" });[m
+ const FinanceModule = lazyWithSuspense(() => import("./finance/FinanceModule.jsx"), { label: "Loading finance…", logo: true });[m
+[32m+[m[32m// Finance V3 UI: off unless VITE_FINANCE_V3_UI="true". When off, V2 Finance below is exactly as before.[m
+[32m+[m[32mconst FinanceV3Entry = lazyWithSuspense(() => import("./finance-v3/ui/FinanceV3Entry.jsx"), { label: "Loading finance…", logo: true });[m
+[32m+[m[32mconst FINANCE_V3_UI = import.meta.env.VITE_FINANCE_V3_UI !== "false";[m
+ const PortfolioTab = lazyWithSuspense(() => import("./portfolio/PortfolioTab.jsx"), { label: "Loading portfolio…" });[m
+ const PaymentsModule = lazyWithSuspense(() => import("./payments/PaymentsModule.jsx"), { label: "Loading payments…", logo: true });[m
+ const IntelligenceModule = lazyWithSuspense(() => import("./intelligence/IntelligenceModule.jsx"), { label: "Loading intelligence…" });[m
+[36m@@ -6400,6 +6403,7 @@[m [mexport default function ShotTracker() {[m
+           onGoToIntelligence={canAccessIntelligence(intelAccess) ? () => { setCrmTab("intelligence"); setWorkspace("leads"); } : undefined}[m
+           user={session?.user}[m
+           userId={userId}[m
+[32m+[m[32m          financeV3OrgId={FINANCE_V3_UI ? activeStudioOrganizationId : ""}[m
+         />[m
+       )}[m
+ [m
+[36m@@ -6709,7 +6713,11 @@[m [mexport default function ShotTracker() {[m
+         </div>[m
+       )}[m
+ [m
+[31m-      {view === "projects" && workspace === "finance" && ([m
+[32m+[m[32m      {view === "projects" && workspace === "finance" && FINANCE_V3_UI && ([m
+[32m+[m[32m        <FinanceV3Entry organizationId={activeStudioOrganizationId} />[m
+[32m+[m[32m      )}[m
+[32m+[m
+[32m+[m[32m      {view === "projects" && workspace === "finance" && !FINANCE_V3_UI && ([m
+         <>[m
+           {/* Finance ledger/payment writes remain user-scoped. Keep shared records[m
+               out of its calculations until cross-owner read-only Finance is designed. */}[m
+[36m@@ -9634,7 +9642,7 @@[m [mfunction computeNeedsAttentionCounts(leads, schedule) {[m
+   return { followupsDueToday, hotAwaitingResponse, proposalsAwaitingResponse, approachingDeadline };[m
+ }[m
+ [m
+[31m-function DashboardPanel({ projects, cards, leads, invoices, settings, fxRates, onOpenProject, onGoToProjects, onGoToPayments, onGoToFinance, onGoToLeads, onGoToIntelligence, onOpenLead, onOpenShot, onOpenContact, onNewProject, onNewLead, onNewInvoice, onNewExpense, user, userId }) {[m
+[32m+[m[32mfunction DashboardPanel({ projects, cards, leads, invoices, expenses = undefined, settings, fxRates, onOpenProject, onGoToProjects, onGoToPayments, onGoToFinance, onGoToLeads, onGoToIntelligence, onOpenLead, onOpenShot, onOpenContact, onNewProject, onNewLead, onNewInvoice, onNewExpense, user, userId, financeV3OrgId = "" }) {[m
+   // Re-render when the calendar day rolls over so "today", the week strip and due dates never go stale.[m
+   const [, setDayKey] = useState(todayInZone);[m
+   useEffect(() => {[m
+[36m@@ -9645,6 +9653,17 @@[m [mfunction DashboardPanel({ projects, cards, leads, invoices, settings, fxRates, o[m
+   // Financial figures come from the accounting ledger (finance/reports.js), in the studio's[m
+   // base currency using each transaction's own stored FX rate. Nothing is converted here.[m
+   const fin = useFinanceSummary(userId, invoices, projects);[m
+[32m+[m[32m  // Finance V3 (flag + ready studio books): the Finance tile and the overdue alert use the reporting service, not the V2 sums above.[m
+[32m+[m[32m  // The bridge is loaded on demand, only when the flag is on, so V2-only builds never load any V3 code.[m
+[32m+[m[32m  const [v3Bridge, setV3Bridge] = useState(null);[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    if (!financeV3OrgId) { setV3Bridge(null); return undefined; }[m
+[32m+[m[32m    let live = true;[m
+[32m+[m[32m    import("./finance-v3/ui/useDashboardV3.js").then((m) => m.loadDashboardV3(supabase, financeV3OrgId)).then((b) => { if (live) setV3Bridge(b); }, () => { if (live) setV3Bridge(null); });[m
+[32m+[m[32m    return () => { live = false; };[m
+[32m+[m[32m  }, [financeV3OrgId]);[m
+[32m+[m[32m  const v3Failed = !!v3Bridge?.failed;   // Finance V3 is switched on for this studio but could not be loaded: say so, do not pass V2 figures off as V3[m
+[32m+[m[32m  const v3Tile = v3Bridge && !v3Failed ? v3Bridge.tile({ privacy: fin.privacy }) : null;[m
+   const finBase = fin.summary?.baseCurrency || "USD";[m
+   const cur = codeToSymbol(finBase);[m
+   const money = (n) => (fin.summary ? displayMoney(finBase, n, fin.privacy) : "...");[m
+[36m@@ -9804,8 +9823,8 @@[m [mfunction DashboardPanel({ projects, cards, leads, invoices, settings, fxRates, o[m
+       label: `${stats.overdueProjects.length} project${stats.overdueProjects.length === 1 ? "" : "s"} past the deadline`,[m
+       onClick: onGoToProjects,[m
+     },[m
+[31m-    fin.summary?.overdueCount > 0 && {[m
+[31m-      label: `${fin.summary.overdueCount} overdue invoice${fin.summary.overdueCount === 1 ? "" : "s"}`,[m
+[32m+[m[32m    (v3Tile ? v3Tile.overdueCount : fin.summary?.overdueCount) > 0 && {[m
+[32m+[m[32m      label: `${v3Tile ? v3Tile.overdueCount : fin.summary.overdueCount} overdue invoice${(v3Tile ? v3Tile.overdueCount : fin.summary.overdueCount) === 1 ? "" : "s"}`,[m
+       onClick: onGoToFinance,[m
+     },[m
+     fin.summary?.upcomingCount > 0 && {[m
+[36m@@ -9892,11 +9911,13 @@[m [mfunction DashboardPanel({ projects, cards, leads, invoices, settings, fxRates, o[m
+       ],[m
+     },[m
+     {[m
+[31m-      title: "Finance", gradient: GRADIENTS.violet, iconColor: "#6A47F2", icon: "trend", spark: fin.summary?.series?.map((m) => m.revenue), value: money(fin.summary?.revenueMonth ?? 0), label: "revenue this month", delta: finDelta,[m
+[32m+[m[32m      title: "Finance", gradient: GRADIENTS.violet, iconColor: "#6A47F2", icon: "trend", spark: v3Tile ? undefined : fin.summary?.series?.map((m) => m.revenue), value: v3Tile ? v3Tile.value : money(fin.summary?.revenueMonth ?? 0), label: "revenue this month", delta: v3Tile ? null : finDelta,[m
+       onClick: onGoToFinance,[m
+       chips: [[m
+[31m-        { icon: "invoice", label: `outstanding${fin.summary ? ` (${fin.summary.receivableCount})` : ""}`, value: fin.summary ? money(fin.summary.receivableBase) : "...", tone: "warn" },[m
+[31m-        ...(canAccessPayments(settings) ? [{ icon: "users", label: "owed to freelancers", value: payMoney(paySummary?.freelancerOwed), dim: isEmpty(paySummary?.freelancerOwed) }] : []),[m
+[32m+[m[32m        { icon: "invoice", label: v3Tile ? "outstanding" : `outstanding${fin.summary ? ` (${fin.summary.receivableCount})` : ""}`, value: v3Tile ? v3Tile.outstanding : fin.summary ? money(fin.summary.receivableBase) : "...", tone: "warn" },[m
+[32m+[m[32m        ...(v3Failed ? [{ icon: "invoice", label: "Finance V3 could not be loaded. These are the older figures.", value: "!" }] : []),[m
+[32m+[m[32m        ...(v3Tile ? [{ icon: "users", label: "owed to animators", value: v3Tile.owedToAnimators }, { icon: "wallet", label: "safe to spend", value: v3Tile.safeToSpend }] : []),[m
+[32m+[m[32m        ...(!v3Tile && canAccessPayments(settings) ? [{ icon: "users", label: "owed to freelancers", value: payMoney(paySummary?.freelancerOwed), dim: isEmpty(paySummary?.freelancerOwed) }] : []),[m
+       ],[m
+     },[m
+     ...(!canAccessPayments(settings) ? [] : [{[m

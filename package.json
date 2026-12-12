@@ -12,11 +12,15 @@
     "typecheck": "node scripts/typecheck-ratchet.mjs",
     "typecheck:update": "node scripts/typecheck-ratchet.mjs --update",
     "test:unit": "vitest run",
+    "test:finance-v3-sql": "bash supabase/tests/finance_v3/run.sh",
+    "test:kaistream-sql": "bash supabase/tests/kaistream/run.sh",
     "test:e2e": "playwright test",
     "e2e:install": "playwright install --with-deps chromium",
     "verify": "npm run lint && npm run typecheck && npm test && npm run test:unit && npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
     "@supabase/supabase-js": "^2.45.0",
     "jspdf": "^2.5.2",
     "react": "^18.3.1",

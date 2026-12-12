@@ -73,8 +73,34 @@ function putToDrive(url, file, onProgress) {
   });
 }
 
+/**
+ * Options shared by the upload functions.
+ * @typedef {object} UploadCallbacks
+ * @property {(messages: string[]) => void} [onWarning] Receives non-fatal server warnings (the item was still saved).
+ * @property {number[]} [retryDelays] Waits in ms between retries; omitted means the default schedule.
+ */
+/**
+ * A Drive file that is already uploaded. A PortfolioError with code "finalize_failed" (or a saved pending entry)
+ * carries these fields, so it can be passed straight back in.
+ * @typedef {object} FinalizeTarget
+ * @property {string} [fileId] Drive file id to register.
+ * @property {string | null} [replaceItemId] Existing item whose media this file replaces.
+ * @property {string} [fileName] Used only in error messages.
+ */
+/**
+ * An upload whose PUT response was lost; the server tagged the Drive file with `uploadId`.
+ * @typedef {object} RecoverTarget
+ * @property {string} [uploadId]
+ * @property {string | null} [replaceItemId]
+ * @property {string} [fileName]
+ */
+
 // Registers a Drive file that is already uploaded. Idempotent on the server, so it is safe to call again after
 // any failure: the same file never becomes two items. Resolves to the saved row.
+/**
+ * @param {FinalizeTarget} [target]
+ * @param {UploadCallbacks} [callbacks]
+ */
 export async function finalizeUpload({ fileId, replaceItemId, fileName } = {}, { onWarning, retryDelays } = {}) {
   try {
     const r = await withFinalizeRetry(() => callDrive({ action: "finalize", fileId, replaceItemId }), retryDelays ? { delays: retryDelays } : undefined);
@@ -95,6 +121,10 @@ export async function currentUserId() {
 // Recovers an upload whose PUT response was lost. The server tagged the Drive file with `uploadId`, so a COMPLETED
 // upload is found (and registered, idempotently) without re-uploading. "Not found" after the retries means the
 // upload never completed, so nothing exists in Drive and uploading again cannot duplicate anything.
+/**
+ * @param {RecoverTarget} [target]
+ * @param {UploadCallbacks} [callbacks]
+ */
 export async function recoverUpload({ uploadId, replaceItemId, fileName } = {}, { onWarning, retryDelays } = {}) {
   try {
     const r = await withFinalizeRetry(() => callDrive({ action: "recover-upload", uploadId, replaceItemId }),
@@ -112,6 +142,10 @@ export async function recoverUpload({ uploadId, replaceItemId, fileName } = {}, 
 // `replaceItemId` swaps the media of an existing item (also used to migrate old-storage items to Drive).
 // If the bytes reached Drive but saving failed, throws PortfolioError code "finalize_failed" carrying `fileId`:
 // call finalizeUpload() with it to retry; do NOT upload again (that would create a second Drive file).
+/**
+ * @param {File} file
+ * @param {UploadCallbacks & { replaceItemId?: string | null, onProgress?: (fraction: number) => void }} [options]
+ */
 export async function uploadMedia(file, { replaceItemId, onProgress, onWarning, retryDelays } = {}) {
   if (uploadRoute(file) === "server") {
     const form = new FormData();

@@ -62,6 +62,7 @@ READ_TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "knowledge_list": ("Every knowledge-base entry: key, kind, title, approved or not, version.", {}),
     "knowledge_get": ("The full text of one knowledge-base entry (key). Read it before rewriting an entry.", {"key": "key"}),
     "list_drafts": ("Drafted messages not sent yet (drafts, waiting for approval, failed): message_id, recipient, subject, preview.", {"limit": "int:1:25"}),
+    "finance_insights": ("Read-only money facts from Finance: unpaid animator payments, overdue invoices, projects near budget, safe-to-spend, reserves, undelivered invoice emails, confirmed Paystack payments, receipts waiting to be emailed. Quote the figures exactly as returned. Emma cannot pay, invoice, email or change anything in Finance: for that, tell the person to use Finance.", {}),
     "check_recipient": ("Before emailing an address: is it on the do-not-contact list, is it a known prospect, how many messages did we already send it.", {"email": "email"}),
 }
 KB_KINDS = "studio|service|portfolio|faq|policy|template|pricing_guidance|availability"
@@ -88,6 +89,8 @@ PROPOSALS: dict[str, tuple[str, dict[str, str]]] = {
     "send_email": ("PREPARE sending ONE email to ONE address (to, subject, body). Write the complete final email yourself.",
                    {"to": "email", "subject": "text:200", "body": "longtext:20000"}),
 }
+# Finance is reached only through its own read-only database function, which re-checks that the person asking holds finance.read.
+FINANCE_READ_TOOL, FINANCE_READ_FN = "finance_insights", "intel_agent_finance_read"
 ALL_TOOLS = {**TOOLS, **READ_TOOLS, **PROPOSALS}
 MAX_STEPS = 10
 
@@ -854,7 +857,7 @@ def _handle(d, payload: dict, ran: list[str] | None = None) -> dict:
     def run_tool(tool, args):
         nonlocal last_tool
         args = clean_args(tool, args)
-        fn = "intel_agent_chat_propose" if tool in PROPOSALS else ("intel_agent_chat_read" if tool in READ_TOOLS else "intel_agent_chat_tool")   # proposals can only be PREPARED, never run, from here
+        fn = "intel_agent_chat_propose" if tool in PROPOSALS else (FINANCE_READ_FN if tool == FINANCE_READ_TOOL else "intel_agent_chat_read" if tool in READ_TOOLS else "intel_agent_chat_tool")   # proposals can only be PREPARED, never run, from here
         res = d.rpc(fn, {"p_thread_id": thread, "p_message_id": mid, "p_tool": tool, "p_args": args})
         used.append(tool)
         if tool in _RESOLVABLE and isinstance(res, dict) and res.get("ok") is False and res.get("reason") == "prospect_not_found" \

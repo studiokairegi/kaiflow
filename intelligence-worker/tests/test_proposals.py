@@ -32,7 +32,7 @@ class Proposals(unittest.TestCase):
         src = inspect.getsource(chat)
         self.assertNotRegex(src, r"intel_admin_")
         self.assertNotRegex(src, r"confirm\(|chat_confirm|_exec")
-        self.assertEqual(set(re.findall(r'"(intel_[a-z_]+)"', src)), {"intel_agent_chat_context", "intel_agent_chat_snapshot", "intel_agent_chat_propose", "intel_agent_chat_tool", "intel_agent_chat_read", "intel_agent_chat_reply"})
+        self.assertEqual(set(re.findall(r'"(intel_[a-z_]+)"', src)), {"intel_agent_chat_context", "intel_agent_chat_snapshot", "intel_agent_chat_propose", "intel_agent_chat_tool", "intel_agent_chat_read", "intel_agent_chat_reply", "intel_agent_finance_read"})   # Phase 6: Emma's read-only Finance window
 
     def test_nothing_about_roles_permissions_or_removing_protections_exists(self):
         for name in chat.ALL_TOOLS:

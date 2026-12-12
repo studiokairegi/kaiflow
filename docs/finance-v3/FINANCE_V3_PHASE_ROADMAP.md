@@ -21,6 +21,8 @@ The authoritative scope for each phase is the owner's "Seven-Phase Ground-Up Reb
 
 ## Phase 2 - Core accounting engine and database foundation
 
+**STATUS: DONE (see `PHASE_2_HANDOFF.md` and `FINANCE_V3_PHASE2_ENGINE.md`).** Delivered the 9 contracted RPCs plus 10 supporting ones (settings read, base currency, period lock, FX lookup, draft discard, entry read, 4 permission RPCs). `fin3_reverse_entry` gained an optional trailing `p_date`.
+
 **Consumes:** this architecture, contracts. **Needs from owner first:** results of audit checks 5.1-5.3, decision on D-01/D-02/D-08, explicit base-currency policy, a disposable PostgreSQL/Supabase for tests.
 
 **Produces (database, schema `finance_v3`):** `org_settings`, `currencies`, `accounts` (+ seeded animation-studio chart), `fx_rates`, `events`, `journal_entries`, `journal_lines`, `audit_log`, `schema_version`, `permissions` mapping.
@@ -56,6 +58,8 @@ The authoritative scope for each phase is the owner's "Seven-Phase Ground-Up Reb
 
 ## Phase 4 - Studio financial intelligence and money protection
 
+**STATUS: DONE (see `PHASE_4_HANDOFF.md`).** SQL proven on real PostgreSQL 16.
+
 **Consumes:** Phase 3 payables/receipts/bank accounts.
 
 **Produces tables:** `work_units` (linked to `shots`), `animator_assignments` (rate snapshot), `animator_obligations`, `project_finance` (contract value, budgets), `allocations`, `reserve_policy`, `owner_pay_plans`, `protection_overrides`.
@@ -66,11 +70,15 @@ The authoritative scope for each phase is the owner's "Seven-Phase Ground-Up Reb
 
 ## Phase 5 - User interface (Simple + Accountant)
 
+**Status: delivered** (see `PHASE_5_HANDOFF.md`). The app shell imports V3 through one lazy import in `App.jsx`, off unless `VITE_FINANCE_V3_UI=true`.
+
 **Consumes:** every `fin3_*` RPC above through `src/finance-v3/api/`. **Produces:** `src/finance-v3/ui/{simple,accountant,shared}`, a Finance V3 route behind a feature flag (`org_settings.engine`/UI flag), mode preference RPC `fin3_get_ui_prefs` / `fin3_set_ui_prefs` (mode only; default `simple`).
 
 **Rules:** Both modes call the same API; Simple Mode figures expose an `explain` payload openable in Accountant Mode; guided confirmations describe the accounting effect in plain language before submit; responsive; loading/error/empty states; pagination; accessible controls; no placeholder buttons. **First point at which V3 may be imported into the app shell** (update the isolation guard #4 accordingly).
 
 ## Phase 6 - Reporting, dashboard, Emma, integration
+
+**Status: delivered** (see `PHASE_6_HANDOFF.md`).
 
 **Produces:** `fin3_report_*` functions (architecture section 8), `fin3_report_integrity`, `fin3_emma_snapshot`, notification feed `fin3_alerts`, export helpers (CSV), dashboard switch to V3 reporting (replacing `useFinanceSummary` for engine=v3 orgs), project/client/shot/stage links.
 

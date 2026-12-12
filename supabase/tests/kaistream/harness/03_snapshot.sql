@@ -1,0 +1,8 @@
+-- Every ACL, default ACL, policy and role setting OUTSIDE schema kaistream. Identical before and after the Kaistream migrations = isolation.
+select 'REL '||n.nspname||'.'||c.relname||' '||c.relkind::text||' '||coalesce(c.relacl::text,'<default>')||' rls='||c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('kaistream','pg_catalog','information_schema','pg_toast') and c.relkind in ('r','S','v','m') order by 1;
+select 'FN  '||n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||') '||coalesce(p.proacl::text,'<default>') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('kaistream','pg_catalog','information_schema') order by 1;
+select 'SCHEMA '||nspname||' '||coalesce(nspacl::text,'<default>') from pg_namespace where nspname not in ('kaistream','pg_catalog','information_schema','pg_toast') and nspname not like 'pg_%' order by 1;
+select 'DEFACL '||pg_get_userbyid(defaclrole)||' ns='||coalesce(defaclnamespace::regnamespace::text,'ALL')||' '||defaclobjtype::text||' '||defaclacl::text from pg_default_acl where defaclnamespace::regnamespace::text is distinct from 'kaistream' order by 1;
+select 'POLICY '||schemaname||'.'||tablename||' '||policyname||' '||coalesce(roles::text,'')||' '||coalesce(qual,'') from pg_policies where schemaname<>'kaistream' order by 1;
+select 'ROLEATTR '||rolname||' '||rolsuper||' '||rolcreatedb||' '||rolbypassrls||' cfg='||coalesce(rolconfig::text,'') from pg_roles where rolname in ('anon','authenticated','service_role') order by 1;
+select 'DBCFG '||coalesce(setconfig::text,'') from pg_db_role_setting where setdatabase=(select oid from pg_database where datname=current_database()) ;
